@@ -1,10 +1,10 @@
-// Vérifie qu'une vraie réponse respecte `openapi.json`, champ par champ.
+// Vérifie qu'une vraie réponse respecte `site/openapi.json`, champ par champ.
 import { readFileSync } from 'node:fs'
 import type { OpenAPIObject } from '@nestjs/swagger'
 import { Ajv } from 'ajv'
 import addFormats from 'ajv-formats'
 
-const spec = JSON.parse(readFileSync('openapi.json', 'utf8')) as OpenAPIObject
+const spec = JSON.parse(readFileSync('site/openapi.json', 'utf8')) as OpenAPIObject
 
 // Un champ en trop est une erreur aussi : c'est ainsi qu'une colonne interne s'échapperait.
 const schemas = Object.fromEntries(

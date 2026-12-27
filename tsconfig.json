@@ -8,6 +8,7 @@
     "noImplicitOverride": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
+    "allowJs": true,
     "skipLibCheck": true,
     "types": ["node"],
     "outDir": "dist"

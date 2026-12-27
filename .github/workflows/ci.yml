@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Une fois par jour, à 13 h 20 à Tokyo. KStage peut changer, l'API en ligne peut tomber : un
+  # contrôle rouge, et GitHub envoie un e-mail. Une visite par jour ne la garde pas éveillée.
+  schedule:
+    - cron: '20 4 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -48,5 +53,60 @@ jobs:
           echo "user $user, $size MB"
           test "$user" -ne 0
           test "$size" -lt 300
+      - name: The documentation is served next to it
+        run: curl --fail --silent --show-error http://localhost:8080 | grep --quiet 'KStage API'
       - if: failure()
         run: docker compose logs
+
+  # Les vues marchent-elles avec KStage tel qu'il est aujourd'hui ?
+  kstage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: RudyG93/kstage
+          path: kstage
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: docker compose up --detach --wait db
+      - run: test/kstage/run.sh kstage
+
+  # La page de documentation, sur GitHub Pages : elle reste ouverte quand l'API dort, et ne
+  # compte pas dans le trafic de Render. `ONLINE` est une variable du dépôt, créée le jour de la
+  # mise en ligne.
+  site:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.ONLINE == 'true'
+    needs: [code, image, kstage]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  online:
+    if: github.event_name != 'push' && github.event_name != 'pull_request' && vars.ONLINE == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The API wakes up and answers with real data
+        run: |
+          api=$(sed -n "s/.*: '\(https:[^']*\)'.*/\1/p" site/config.js | head -1)
+          echo "Checking $api"
+          ask() { curl --fail --silent --show-error --max-time 100 --retry 6 --retry-all-errors --retry-delay 10 "$api$1"; }
+          ask /healthz | jq --exit-status '.status == "ok"'
+          ask '/v1/groups?limit=100' | jq --exit-status '.data | length == 100'
+          ask /v1/releases | jq --exit-status '.data | length > 0'
+          ask /v1/concerts | jq --exit-status '.data | length > 0'

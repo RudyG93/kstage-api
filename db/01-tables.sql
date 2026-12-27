@@ -1,6 +1,7 @@
 -- Une copie réduite des tables de KStage, pour la base d'essai seulement.
--- Les noms et les types sont ceux de KStage ; les colonnes que l'API ne lit pas manquent.
--- Ce fichier ne va jamais sur la vraie base.
+-- Les noms et les types sont ceux de KStage ; les colonnes inutiles ici manquent.
+-- Ce fichier ne va jamais sur la vraie base. `test/kstage/run.sh` rejoue tous les tests sur
+-- les vraies tables : si cette copie s'en éloigne, il échoue.
 
 create type public.member_status as enum ('active', 'former', 'pre_debut', 'deceased');
 create type public.event_status as enum ('confirmed', 'tentative', 'cancelled');
@@ -29,6 +30,7 @@ create table public.members (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references public.groups (id) on delete cascade,
   stage_name text not null,
+  slug text,
   status public.member_status not null default 'active',
   on_hiatus boolean not null default false
 );
@@ -54,6 +56,7 @@ create table public.apple_albums (
 
 create table public.sources (
   id uuid primary key default gen_random_uuid(),
+  name text not null,
   type text not null,
   url text not null
 );

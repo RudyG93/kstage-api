@@ -55,7 +55,7 @@ You only need Docker. The database is filled with made-up artists.
 docker compose up
 ```
 
-The API answers on http://localhost:3000.
+The API answers on http://localhost:3000, and its documentation is on http://localhost:8080.
 
 ## Work on it
 
@@ -66,8 +66,9 @@ npm ci
 docker compose up --detach --wait db   # the test database, on port 5433
 npm test
 npm run check                          # types, lint, formatting
-npm run openapi                        # rewrite openapi.json after changing a route
+npm run openapi                        # rewrite site/openapi.json after changing a route
 npm run load                           # load test, on a copy of the test database
+test/kstage/run.sh ../kstage           # every test again, on the real KStage tables
 npm run dev                            # rebuild and restart on every change
 ```
 
@@ -80,11 +81,13 @@ flowchart LR
   views --> tables[KStage tables]
 ```
 
+- The documentation is a static page in [`site/`](site/), built from the contract. It stays up when
+  the API sleeps.
 - The API never reads a table. A dedicated PostgreSQL user sees a few views, and nothing else.
 - The views in [`db/02-api.sql`](db/02-api.sql) decide what is public.
-- [`openapi.json`](openapi.json) is generated from the code. Tests check real responses against it.
+- [`site/openapi.json`](site/openapi.json) is generated from the code. Tests check real responses against it.
 - Tests run on a real PostgreSQL, not a mock. Outages are played for real.
 - At most three connections to the database, whatever the traffic: the site always comes first.
   Measurements are in [`docs/CHARGE.md`](docs/CHARGE.md) (in French).
 
-The reasons behind these choices are in [`docs/DECISIONS.md`](docs/DECISIONS.md) (in French).
+How to put it online: [`docs/EN-LIGNE.md`](docs/EN-LIGNE.md). The reasons behind these choices are in [`docs/DECISIONS.md`](docs/DECISIONS.md) (in French).

@@ -1,0 +1,32 @@
+# Comment Render fait tourner l'API. Ce fichier remplace les réglages faits à la souris : ils
+# sont ici, relus et datés comme le reste du code.
+services:
+  - type: web
+    name: kstage-api
+    runtime: docker
+    # Écrit exprès : sans cette ligne, Render choisit une offre payante.
+    plan: free
+    # La région la plus proche de la base de KStage, qui est à Paris.
+    region: frankfurt
+    branch: main
+    # Une version ne part en ligne que si tous les contrôles GitHub sont verts.
+    autoDeployTrigger: checksPass
+    # Pas /healthz : voir `src/health/health.controller.ts`.
+    healthCheckPath: /
+    # Ces dossiers ne changent rien à l'API en ligne : inutile de la reconstruire.
+    buildFilter:
+      ignoredPaths:
+        - '**/*.md'
+        - docs/**
+        - load/**
+        - site/**
+        - test/**
+    envVars:
+      # Demandé une seule fois par Render, et jamais écrit dans le dépôt.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_CA_FILE
+        value: certs/supabase-root-2021.crt
+      # Render place Cloudflare devant l'API : c'est lui qui écrit l'adresse du visiteur.
+      - key: VISITOR_IP_HEADER
+        value: cf-connecting-ip

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KStage API: K-pop releases and concerts, as JSON</title>
+    <meta
+      name="description"
+      content="A free, read-only API for K-pop groups, discographies, releases and concerts. No key needed."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234e4ae8'/%3E%3Cpath d='M10 7v18M22 7 12 16l10 9' stroke='white' stroke-width='4' fill='none'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="fonts/bricolage-grotesque-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#reference">Skip to the reference</a>
+
+    <header class="bar">
+      <a class="brand" href="#top">KStage API</a>
+      <nav aria-label="Page">
+        <a href="#reference">Reference</a>
+        <a href="#good-to-know">Good to know</a>
+        <a href="https://github.com/RudyG93/kstage-api">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- La phrase à trous. Chaque trou a la couleur du morceau d'adresse qu'il remplit. -->
+      <form class="question" id="question">
+        <h1>
+          <span id="question-start">What is</span>
+          <input
+            name="group"
+            class="blank group"
+            aria-label="Group or soloist"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="100"
+            required
+          />
+          <select name="path" class="blank path" aria-label="What to look for">
+            <option value="/v1/releases">releasing</option>
+            <option value="/v1/concerts">playing</option>
+          </select>
+          in
+          <select name="month" class="blank month" aria-label="Month"></select
+          >?
+        </h1>
+        <p class="lead">
+          Fill in the sentence: it writes the request for you. The API is free, read-only, and needs
+          no key.
+        </p>
+        <button type="submit">Ask the API</button>
+      </form>
+
+      <section class="answer" aria-label="Request and answer">
+        <div id="request"></div>
+        <div class="columns">
+          <div class="reading" id="reading" aria-live="polite"></div>
+          <div id="raw"></div>
+        </div>
+      </section>
+
+      <section id="reference">
+        <h2>Reference</h2>
+        <p class="lead">
+          Every answer is JSON. Lists hold their items in <code>data</code>; pass
+          <code>next_cursor</code> back as <code>cursor</code> to read on.
+        </p>
+        <nav class="routes" id="routes" aria-label="Addresses"></nav>
+        <div id="endpoints"><p>Loading the reference…</p></div>
+        <noscript>
+          <p>
+            This page needs JavaScript. The full description is in
+            <a href="openapi.json">openapi.json</a>.
+          </p>
+        </noscript>
+      </section>
+
+      <section id="good-to-know">
+        <h2>Good to know</h2>
+        <dl class="notes">
+          <div>
+            <dt>It sleeps</dt>
+            <dd>
+              After 15 minutes without a visit, the API goes to sleep. The next request wakes it up,
+              which takes up to a minute.
+            </dd>
+          </div>
+          <div>
+            <dt>Limits</dt>
+            <dd>
+              60 requests per minute and 2,000 per day. Beyond that you get a
+              <code>429</code>, and <code>Retry-After</code> says how many seconds to wait.
+            </dd>
+          </div>
+          <div>
+            <dt>Freshness</dt>
+            <dd>
+              Answers are kept for five minutes. <code>X-Cache: STALE</code> means the database is
+              down, and this is the last known answer.
+            </dd>
+          </div>
+          <div>
+            <dt>Dates</dt>
+            <dd>
+              Release days and times are Korean, concert days are local. An unknown time is
+              <code>null</code>, never a guess.
+            </dd>
+          </div>
+          <div>
+            <dt>Errors</dt>
+            <dd>
+              Always the same shape, <code>application/problem+json</code>. Read
+              <code>detail</code>: it says what to fix.
+            </dd>
+          </div>
+          <div>
+            <dt>Sources</dt>
+            <dd>
+              Every item names its source and, when there is one, its licence. Keep that credit when
+              you reuse the data. To have yours removed,
+              <a href="https://github.com/RudyG93/kstage-api/issues">open an issue</a>.
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Data from <a href="https://kstage.vercel.app">KStage</a>, a K-pop calendar.
+        <a href="openapi.json">openapi.json</a> describes the whole API to your tools.
+      </p>
+    </footer>
+  </body>
+</html>

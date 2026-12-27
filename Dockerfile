@@ -17,6 +17,7 @@ WORKDIR /app
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY certs ./certs
 # Pas d'administrateur : une faille dans l'API ne donnerait pas les clés du conteneur.
 USER node
 EXPOSE 3000

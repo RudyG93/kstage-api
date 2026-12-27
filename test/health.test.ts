@@ -4,6 +4,27 @@ import { contractErrors } from './contract.js'
 
 afterEach(() => vi.unstubAllEnvs())
 
+it('dit où est la documentation, même base arrêtée, et sans limite', async () => {
+  vi.stubEnv('DATABASE_URL', 'postgres://kstage_api:secret@127.0.0.1:1/kstage')
+  vi.stubEnv('LIMIT_PER_MINUTE', '1')
+  const { app, url } = await startApp()
+  for (let i = 0; i < 3; i++) {
+    const response = await fetch(url)
+    expect(response.status).toBe(200)
+    expect(await contractErrors('/', response)).toEqual([])
+  }
+  await app.close()
+})
+
+it('n’accepte jamais une connexion en clair quand un certificat est attendu', async () => {
+  // La base d'essai ne sait pas chiffrer : c'est justement ce qu'il faut ici.
+  vi.stubEnv('DATABASE_CA_FILE', 'certs/supabase-root-2021.crt')
+  const { app, url } = await startApp()
+  const response = await fetch(`${url}/healthz`)
+  expect(response.status).toBeGreaterThanOrEqual(500)
+  await app.close()
+})
+
 it('répond ok quand la base répond', async () => {
   const { app, url } = await startApp()
   const response = await fetch(`${url}/healthz`)
