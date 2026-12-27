@@ -1,4 +1,5 @@
 // Ce que l'API voit de la base : les vues du schéma `api`, écrites dans `db/02-api.sql`.
+// Des types seulement, pour Kysely : une colonne mal écrite est refusée à la compilation.
 // Une colonne ajoutée là-bas s'ajoute ici. Le test `database.test.ts` compare les deux.
 
 export interface GroupsView {

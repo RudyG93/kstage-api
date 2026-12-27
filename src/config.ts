@@ -1,5 +1,5 @@
 // Les réglages, lus une seule fois dans les variables d'environnement.
-// Tout ce qui change entre l'ordinateur de Rudy et le serveur est ici, et nulle part ailleurs.
+// Tout ce qui change entre un ordinateur et le serveur est ici, et nulle part ailleurs.
 import { Injectable } from '@nestjs/common'
 
 function required(name: string): string {

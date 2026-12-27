@@ -1,3 +1,4 @@
+// Le contrat du dépôt est-il celui du code ? Aussi ce que lance `npm run openapi`.
 import { expect, it } from 'vitest'
 import { createApp } from '../src/create-app.js'
 import { describeApi } from '../src/openapi.js'

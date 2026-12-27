@@ -1,4 +1,5 @@
 // Répond depuis le cache quand c'est possible, sans que les controllers n'en sachent rien.
+// Posé sur les deux controllers de données, avec `@UseInterceptors`.
 //
 // Un « interceptor » entoure le controller : il agit avant et après lui, et peut répondre à sa
 // place. En Express, un middleware voit passer la demande, mais pas la valeur de la réponse.

@@ -1,3 +1,4 @@
+// Les concerts : le jour dans la ville, les pays, et les sources qu'on ne redonne pas.
 import { describe, expect, it } from 'vitest'
 import type { ConcertPage } from '../src/calendar/calendar.dto.js'
 import { readByTwos, useApi, type Params } from './app.js'

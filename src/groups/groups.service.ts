@@ -1,5 +1,5 @@
 // Va chercher les groupes dans la base et leur donne la forme de la réponse.
-// Un « service » contient le travail réel ; le controller ne fait que l'appeler.
+// Un « service » contient le travail réel ; `groups.controller.ts` ne fait que l'appeler.
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { sql, type NotNull } from 'kysely'
 import { decodeCursor, SLUG, toPage, type PageQuery } from '../common/pagination.js'
@@ -29,6 +29,8 @@ export class GroupsService {
     const after = decodeCursor(cursor, { sort: /^\d$/, id: SLUG })
     const search = q?.trim()
 
+    // En deux temps : on donne une note à chaque groupe, puis on garde ceux qui en ont une.
+    // `with` nomme ce premier résultat, comme une variable.
     const rows = await this.db
       .with('ranked', (db) =>
         db
@@ -36,11 +38,13 @@ export class GroupsService {
           .select(['slug', 'name', 'kind', 'agency', 'status', 'kstage_path'])
           .select(search ? rankOf(search).as('rank') : sql<number>`0`.as('rank'))
           // Un artiste discret ne s'impose à personne, mais il se trouve si on le cherche.
+          // `$if` : ce filtre ne s'ajoute à la demande que si la condition est vraie.
           .$if(!search, (query) => query.where('is_unlisted', '=', false)),
       )
       .selectFrom('ranked')
       .selectAll()
       .where('rank', 'is not', null)
+      // Rien pour la base : dit à TypeScript que `rank` n'est plus jamais `null`.
       .$narrowType<{ rank: NotNull }>()
       // Les deux colonnes se comparent ensemble : « après la position (1, comet) ».
       .$if(after !== null, (query) =>

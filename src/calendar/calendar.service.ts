@@ -1,4 +1,4 @@
-// Va chercher les sorties annoncées et les concerts.
+// Va chercher les sorties annoncées et les concerts, pour `calendar.controller.ts`.
 import { Injectable } from '@nestjs/common'
 import { decodeCursor, toPage, UUID } from '../common/pagination.js'
 import { sourceOf } from '../common/source.js'
@@ -38,6 +38,8 @@ export class CalendarService {
       // Sans groupe demandé, la liste est générale : pas d'artiste discret.
       .$if(group === undefined, (query) => query.where('is_unlisted', '=', false))
       .$if(group !== undefined, (query) => query.where('group_slug', '=', group!))
+      // En SQL : `(sort_key, id) > ('2027-01-18 18:00', '…')`. L'heure d'abord, l'identifiant
+      // pour départager.
       .$if(after !== null, (query) =>
         query.where((eb) => eb(eb.refTuple('sort_key', 'id'), '>', eb.tuple(...after!))),
       )

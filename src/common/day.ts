@@ -1,6 +1,7 @@
 // Les jours, écrits « 2027-01-31 ». Un jour n'est pas un instant : le ranger dans une `Date`
 // obligerait à choisir un fuseau, et il avancerait ou reculerait selon le serveur.
 // `Temporal` est la réponse de JavaScript à ce problème, présente dans Node.js depuis la 26.
+// Utilisé par `calendar.dto.ts`, pour `from` et `to`.
 import { ValidateBy } from 'class-validator'
 
 function isDay(value: unknown): boolean {

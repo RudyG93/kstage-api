@@ -1,5 +1,6 @@
 // Garde les réponses en mémoire quelques minutes. Les données ne changent que quelques fois
 // par jour : relire la base à chaque demande ne servirait qu'à la fatiguer.
+// Utilisé par `cache.interceptor.ts`, qui décide quelles réponses y passent.
 import { Injectable } from '@nestjs/common'
 import { isOutage } from '../database/outage.js'
 

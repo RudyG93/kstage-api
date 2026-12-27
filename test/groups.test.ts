@@ -1,3 +1,4 @@
+// Les groupes, leur fiche et leurs disques : qui se voit, dans quel ordre, et comment on cherche.
 import { describe, expect, it } from 'vitest'
 import type { DiscPage, GroupPage, GroupResponse } from '../src/groups/groups.dto.js'
 import { forge, readByTwos, useApi, type Params } from './app.js'

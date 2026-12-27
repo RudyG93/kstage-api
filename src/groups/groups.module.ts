@@ -1,4 +1,4 @@
-// Tout ce qui concerne les groupes et les solistes.
+// Tout ce qui concerne les groupes et les solistes. Branché dans `app.module.ts`.
 import { Module } from '@nestjs/common'
 import { GroupsController } from './groups.controller.js'
 import { GroupsService } from './groups.service.js'

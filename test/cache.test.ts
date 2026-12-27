@@ -1,3 +1,4 @@
+// Le cache, d'abord seul avec une fausse horloge, puis dans l'application.
 import http, { type IncomingMessage } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Cache } from '../src/common/cache.js'

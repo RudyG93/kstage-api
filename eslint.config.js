@@ -1,3 +1,4 @@
+// Les erreurs que TypeScript laisse passer. Lancé par `npm run check`.
 import eslint from '@eslint/js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import tseslint from 'typescript-eslint'

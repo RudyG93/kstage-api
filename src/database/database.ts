@@ -1,5 +1,6 @@
-// La connexion à PostgreSQL, partagée par toute l'application.
-// Kysely écrit le SQL et connaît le type des colonnes (`views.ts`) ; `pg` l'envoie.
+// La connexion à PostgreSQL, partagée par toute l'application : les services la demandent dans
+// leur constructeur. Kysely écrit le SQL et connaît le type des colonnes (`views.ts`) ; `pg`
+// l'envoie.
 import { readFileSync } from 'node:fs'
 import { Injectable, Logger, type OnApplicationShutdown } from '@nestjs/common'
 import { Kysely, PostgresDialect } from 'kysely'
@@ -32,8 +33,8 @@ export class Database extends Kysely<ApiViews> implements OnApplicationShutdown 
 
     // PostgreSQL arrête lui-même une lecture de plus de trois secondes : c'est un réglage de
     // `kstage_api`, dans `db/02-api.sql`. Mais une base gelée n'arrête plus rien, et l'API
-    // attendrait pour toujours. Une
-    // connexion prêtée depuis trop longtemps est donc fermée de notre côté.
+    // attendrait pour toujours. Une connexion prêtée depuis trop longtemps est donc fermée de
+    // notre côté.
     const watches = new Map<pg.PoolClient, NodeJS.Timeout>()
     pool.on('acquire', (client) => {
       watches.set(

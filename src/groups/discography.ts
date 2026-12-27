@@ -2,7 +2,8 @@
 // un titre coréen et sa traduction. Chaque disque ne doit apparaître qu'une fois.
 //
 // Repris de `src/lib/discs/merge.ts`, dans KStage, où les règles ont été mises au point sur
-// 3 830 vrais disques. L'API doit montrer la même discographie que le site.
+// 3 830 vrais disques. L'API doit montrer la même discographie que le site : une règle changée
+// là-bas se change ici. Utilisé par `groups.service.ts`.
 import type { DiscsView } from '../database/views.js'
 
 type Disc = DiscsView
@@ -118,9 +119,10 @@ const nameKey = ({ title }: Disc) =>
   title
     .replace(/[([](?:feat|ft|with|prod)\b[^)\]]*[)\]]/gi, '')
     .replace(/\bpart\b/gi, 'pt')
+    // Sépare les accents de leur lettre, les retire, puis recolle les syllabes coréennes, que
+    // la première étape avait séparées aussi.
     .normalize('NFKD')
     .toLowerCase()
     .replace(/\p{M}+/gu, '')
-    // Sépare les accents pour les retirer, puis recolle les syllabes coréennes.
     .normalize('NFC')
     .replace(/[^\p{L}\p{N}]+/gu, '')

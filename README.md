@@ -90,4 +90,8 @@ flowchart LR
 - At most three connections to the database, whatever the traffic: the site always comes first.
   Measurements are in [`docs/CHARGE.md`](docs/CHARGE.md) (in French).
 
-How to put it online: [`docs/EN-LIGNE.md`](docs/EN-LIGNE.md). The reasons behind these choices are in [`docs/DECISIONS.md`](docs/DECISIONS.md) (in French).
+More, in French:
+
+- [`docs/COMPRENDRE.md`](docs/COMPRENDRE.md): one request from start to finish, and where to start reading.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): each choice, what was ruled out, and why.
+- [`docs/EN-LIGNE.md`](docs/EN-LIGNE.md): how to put it online.

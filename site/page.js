@@ -1,5 +1,5 @@
 // @ts-check
-// Dessine la page : la phrase du haut, puis une fiche par adresse, écrite d'après
+// Chargé par `index.html`. Dessine la page : la phrase du haut, puis une fiche par adresse, écrite d'après
 // `openapi.json`. Une adresse ajoutée à l'API apparaît donc ici toute seule.
 import { ask, monthsFrom, urlOf } from './api.js'
 import { API_URL, EXAMPLE } from './config.js'

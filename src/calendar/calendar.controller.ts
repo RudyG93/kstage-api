@@ -1,4 +1,4 @@
-// Les adresses /v1/releases et /v1/concerts.
+// Les adresses /v1/releases et /v1/concerts. Le travail est dans `calendar.service.ts`.
 import { Controller, Get, Query, UseInterceptors } from '@nestjs/common'
 import {
   ApiBadRequestResponse,

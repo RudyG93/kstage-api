@@ -1,6 +1,8 @@
 // La forme exacte de ce qui entre et de ce qui sort (« DTO » : objet de transfert).
 // Ces classes servent trois fois : au type TypeScript, à la vérification des demandes, et à
 // la documentation. Elles ne peuvent donc pas se contredire.
+//
+// `slug!: string` : le « ! » dit à TypeScript que la valeur arrivera, sans constructeur.
 import { ApiProperty } from '@nestjs/swagger'
 import { IsOptional, IsString, Matches, MaxLength } from 'class-validator'
 import { pageOf, PageQuery } from '../common/pagination.js'

@@ -1,5 +1,6 @@
 // Le nom d'une sortie, débarrassé de ce que le site d'origine met autour.
 // Repris de `displayEventTitle`, dans KStage : l'API doit dire le même nom que le site.
+// Utilisé par `calendar.service.ts`.
 
 /** « Paper Comet 3rd EP – Third Orbit (2027) » → « Third Orbit ». */
 export function releaseTitle(title: string, groupName: string): string {
