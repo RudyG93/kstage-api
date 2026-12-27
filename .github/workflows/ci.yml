@@ -38,6 +38,9 @@ jobs:
         run: |
           curl --fail --silent --show-error "http://localhost:3000/v1/releases" | tee /dev/stderr | grep --quiet '"title":"Out Today"'
           curl --fail --silent --show-error "http://localhost:3000/v1/concerts?from=2027-03-01" | grep --quiet '"tour":"Low Tide"'
+      - name: Asking too much is refused
+        run: |
+          for i in $(seq 70); do curl --silent --output /dev/null --write-out '%{http_code}\n' "http://localhost:3000/v1/groups"; done | sort | uniq -c | tee /dev/stderr | grep --quiet 429
       - name: The image is small and does not run as root
         run: |
           user=$(docker compose exec -T api id -u)

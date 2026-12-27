@@ -2,11 +2,12 @@
 // Un « service » contient le travail réel ; le controller ne fait que l'appeler.
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { sql, type NotNull } from 'kysely'
-import { decodeCursor, SLUG, toPage, UUID, type PageQuery } from '../common/pagination.js'
-import { kpopWikiPage, musicBrainz } from '../common/source.js'
+import { decodeCursor, SLUG, toPage, type PageQuery } from '../common/pagination.js'
+import { APPLE_MUSIC, kpopWikiPage, musicBrainz } from '../common/source.js'
 import { AppConfig } from '../config.js'
 import { Database } from '../database/database.js'
 import type { GroupsView } from '../database/views.js'
+import { discographyOf, isAfter } from './discography.js'
 import type { DiscPage, GroupDetails, GroupPage, GroupsQuery, GroupSummary } from './groups.dto.js'
 
 /** « (G)I-DLE » → « gidle ». La même réduction que `search_keys`, dans `db/02-api.sql`. */
@@ -80,31 +81,31 @@ export class GroupsService {
   }
 
   async listDiscs(slug: string, { cursor, limit }: PageQuery): Promise<DiscPage> {
-    const after = decodeCursor(cursor, { sort: /^\d{4}-\d{2}-\d{2}$/, id: UUID })
+    const after = decodeCursor(cursor, { sort: /^\d{4}-\d{2}-\d{2}$/, id: /^.+$/su })
     // Un groupe sans disque a une liste vide ; un groupe qui n'existe pas, une erreur 404.
     const group = await this.find(slug)
 
+    // Toute la discographie, même pour une page : un doublon ne se voit qu'en comparant les
+    // disques entre eux. Quelques dizaines de lignes par artiste.
     const rows = await this.db
       .selectFrom('api.discs')
-      .select(['mbid', 'title', 'kind', 'release_date', 'date_precision', 'sort_key'])
+      .selectAll()
       .where('group_slug', '=', slug)
-      .$if(after !== null, (query) =>
-        query.where((eb) => eb(eb.refTuple('sort_key', 'mbid'), '<', eb.tuple(...after!))),
-      )
-      .orderBy('sort_key', 'desc')
-      .orderBy('mbid', 'desc')
-      .limit(limit + 1)
+      .orderBy('released_on')
+      .orderBy('album_id')
+      .orderBy('mbid')
       .execute()
 
-    const page = toPage(rows, limit, ({ sort_key, mbid }) => [sort_key, mbid])
+    const discs = discographyOf(rows).filter((disc) => !after || isAfter(disc, after))
+    const page = toPage(discs, limit, ({ released_on, title }) => [released_on, title])
     return {
-      data: page.rows.map(({ mbid, title, kind, release_date, date_precision }) => ({
+      data: page.rows.map(({ mbid, title, kind, released_on, date_precision }) => ({
         title,
         kind,
-        release_date,
+        release_date: released_on.slice(0, LENGTH_OF[date_precision]),
         date_precision,
         kstage_url: this.config.kstageUrl + group.kstage_path,
-        source: musicBrainz('release-group', mbid),
+        source: mbid ? musicBrainz('release-group', mbid) : APPLE_MUSIC,
       })),
       next_cursor: page.next_cursor,
     }
@@ -131,6 +132,9 @@ export class GroupsService {
     return { slug, name, kind, agency, status, kstage_url: this.config.kstageUrl + kstage_path }
   }
 }
+
+/** Ce qu'on garde de « 2025-05-01 » selon ce qui est sûr. */
+const LENGTH_OF = { year: 4, month: 7, day: 10 }
 
 /** 0 : le nom exact. 1 : il commence ainsi. 2 : il le contient. `null` : rien à voir. */
 function rankOf(search: string) {

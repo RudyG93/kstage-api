@@ -42,6 +42,16 @@ create table public.discs (
   primary key (group_id, mbid)
 );
 
+create table public.apple_albums (
+  group_id uuid not null references public.groups (id) on delete cascade,
+  album_id bigint not null,
+  title text not null,
+  kind text not null check (kind in ('album', 'ep', 'single')),
+  released_on date not null,
+  stores text[] not null,
+  primary key (group_id, album_id)
+);
+
 create table public.sources (
   id uuid primary key default gen_random_uuid(),
   type text not null,
@@ -64,3 +74,9 @@ create table public.events (
   country text,
   ticket_url text
 );
+
+-- Les mêmes index que KStage : sans eux, un temps de réponse mesuré ici ne voudrait rien dire.
+create index on public.members (group_id);
+create index on public.events (group_id, start_at);
+create index on public.events (type, start_at);
+create index on public.discs (released_on);

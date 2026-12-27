@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common'
 import { ApiProperty } from '@nestjs/swagger'
 import type { Request, Response } from 'express'
+import { isOutage } from '../database/outage.js'
 
 export class Problem {
   @ApiProperty({ example: 'about:blank' })
@@ -35,11 +36,21 @@ export class ProblemFilter implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost): void {
     const http = host.switchToHttp()
     const request = http.getRequest<Request>()
-    const status = error instanceof HttpException ? error.getStatus() : 500
+    const response = http.getResponse<Response>()
 
-    // Une erreur imprévue va dans le journal, jamais dans la réponse : elle pourrait
-    // révéler le nom d'une table ou d'un serveur.
-    if (!(error instanceof HttpException)) {
+    // Ce qu'on dit au visiteur. Une erreur imprévue va dans le journal, jamais dans la
+    // réponse : elle pourrait révéler le nom d'une table ou d'un serveur.
+    let status = 500
+    let detail = 'Something went wrong on our side.'
+    if (error instanceof HttpException) {
+      status = error.getStatus()
+      detail = detailOf(error)
+    } else if (isOutage(error)) {
+      status = 503
+      detail = 'The database is not reachable. Try again in 30 seconds.'
+      response.setHeader('Retry-After', 30)
+      this.logger.warn(String(error))
+    } else {
       this.logger.error(error instanceof Error ? error.stack : String(error))
     }
 
@@ -47,13 +58,13 @@ export class ProblemFilter implements ExceptionFilter {
       type: 'about:blank',
       title: STATUS_CODES[status] ?? 'Error',
       status,
-      detail:
-        error instanceof HttpException ? detailOf(error) : 'Something went wrong on our side.',
+      detail,
       instance: request.originalUrl,
     }
-    http
-      .getResponse<Response>()
+    response
       .status(status)
+      // Personne ne doit garder une erreur : elle sera peut-être réparée dans la seconde.
+      .setHeader('Cache-Control', 'no-store')
       .type('application/problem+json')
       .send(JSON.stringify(problem))
   }

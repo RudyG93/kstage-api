@@ -1,5 +1,5 @@
 // Les adresses /v1/releases et /v1/concerts.
-import { Controller, Get, Query } from '@nestjs/common'
+import { Controller, Get, Query, UseInterceptors } from '@nestjs/common'
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
@@ -7,11 +7,13 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger'
+import { CacheInterceptor } from '../common/cache.interceptor.js'
 import { Problem } from '../common/problem.filter.js'
 import { CalendarQuery, ConcertPage, ConcertsQuery, ReleasePage } from './calendar.dto.js'
 import { CalendarService } from './calendar.service.js'
 
 @ApiTags('Calendar')
+@UseInterceptors(CacheInterceptor)
 @Controller('v1')
 export class CalendarController {
   constructor(private readonly calendar: CalendarService) {}

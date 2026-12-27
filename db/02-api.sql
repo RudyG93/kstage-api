@@ -60,26 +60,36 @@ join api.groups as g on g.id = m.group_id
 -- Un soliste est rangé dans KStage comme un groupe d'un seul membre : lui-même.
 where g.kind = 'group';
 
+-- Apple Music a la liste la plus complète ; MusicBrainz ignore de gros albums. Comme sur le
+-- site, la sienne ne sert donc que pour un artiste dont Apple n'a rien : mélanger les deux
+-- ferait des doublons, l'un écrit « LOVE SHOT », l'autre « 러브샷 ».
+-- D'Apple, on ne prend que des faits : titre, type, date. Ni lien, ni image, ni extrait.
 create view api.discs with (security_barrier) as
 select
   g.slug as group_slug,
   d.mbid,
+  -- Le numéro chez Apple range les disques, il ne sort pas de l'API.
+  d.album_id,
+  d.stores,
   d.title,
   d.kind,
-  d.released_on::text as sort_key,
-  -- KStage range « mai 2021 » au 1er mai, et « 2021 » au 1er janvier, sans le noter. Un 1er du
-  -- mois est donc peut-être inventé : on ne donne que ce qui est sûr.
-  left(d.released_on::text, known.length) as release_date,
-  case known.length when 4 then 'year' when 7 then 'month' else 'day' end as date_precision
-from public.discs as d
-join api.groups as g on g.id = d.group_id
-cross join lateral (
-  select case
-    when to_char(d.released_on, 'MM-DD') = '01-01' then 4
-    when to_char(d.released_on, 'DD') = '01' then 7
-    else 10
-  end as length
-) as known;
+  d.released_on::text as released_on,
+  -- KStage range « mai 2021 » au 1er mai, et « 2021 » au 1er janvier, sans le noter. Le jour
+  -- est alors peut-être inventé. Apple donne toujours un vrai jour, sauf au 1er janvier.
+  case
+    when to_char(d.released_on, 'MM-DD') = '01-01' then 'year'
+    when to_char(d.released_on, 'DD') = '01' and d.mbid is not null then 'month'
+    else 'day'
+  end as date_precision
+from (
+  select group_id, null::uuid as mbid, album_id, stores, title, kind, released_on
+  from public.apple_albums
+  union all
+  select group_id, mbid, null, '{}', title, kind, released_on
+  from public.discs as listed
+  where not exists (select from public.apple_albums as a where a.group_id = listed.group_id)
+) as d
+join api.groups as g on g.id = d.group_id;
 
 create view api.releases with (security_barrier) as
 select

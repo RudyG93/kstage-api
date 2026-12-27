@@ -1,6 +1,6 @@
 // Les adresses /v1/groups. Aucun SQL ici : le controller reçoit la demande et la documente,
 // le service répond.
-import { Controller, Get, Param, Query } from '@nestjs/common'
+import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common'
 import {
   ApiBadRequestResponse,
   ApiNotFoundResponse,
@@ -9,12 +9,14 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger'
+import { CacheInterceptor } from '../common/cache.interceptor.js'
 import { PageQuery } from '../common/pagination.js'
 import { Problem } from '../common/problem.filter.js'
 import { DiscPage, GroupPage, GroupResponse, GroupsQuery } from './groups.dto.js'
 import { GroupsService } from './groups.service.js'
 
 @ApiTags('Groups')
+@UseInterceptors(CacheInterceptor)
 @Controller('v1/groups')
 export class GroupsController {
   constructor(private readonly groups: GroupsService) {}

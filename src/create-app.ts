@@ -4,8 +4,10 @@ import 'reflect-metadata'
 import { ValidationPipe, type NestApplicationOptions } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import type { NestExpressApplication } from '@nestjs/platform-express'
+import compression from 'compression'
 import { AppModule } from './app.module.js'
 import { ProblemFilter } from './common/problem.filter.js'
+import { requestLog } from './common/request-log.js'
 
 export async function createApp(
   options: NestApplicationOptions = {},
@@ -16,8 +18,15 @@ export async function createApp(
   // Inutile d'annoncer au monde quel serveur répond.
   app.disable('x-powered-by')
 
-  // L'API est publique : n'importe quel site a le droit de la lire depuis un navigateur.
-  app.enableCors({ origin: '*', methods: ['GET'] })
+  // Des middlewares ordinaires, comme en Express : ils voient passer toutes les demandes.
+  app.use(requestLog)
+  // Une liste compressée pèse plusieurs fois moins, et l'hébergeur compte les octets.
+  app.use(compression())
+
+  // L'API est publique : n'importe quel site a le droit de la lire depuis un navigateur. Un
+  // navigateur cache ces en-têtes à la page qui appelle, sauf si on les nomme ici.
+  const exposedHeaders = ['Retry-After', 'X-Cache', 'X-RateLimit-Limit', 'X-RateLimit-Remaining']
+  app.enableCors({ origin: '*', methods: ['GET'], exposedHeaders })
 
   // Un « pipe » reçoit les données d'une demande AVANT le controller, pour les vérifier ou
   // les convertir. Celui-ci lit les règles écrites dans les classes (`@Max(100)`…).

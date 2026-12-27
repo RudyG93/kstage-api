@@ -2,12 +2,22 @@
 // `npm run openapi` l'écrit dans `openapi.json`, et un test échoue si ce fichier a vieilli.
 import type { INestApplication } from '@nestjs/common'
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger'
+import { Problem } from './common/problem.filter.js'
 
 export function describeApi(app: INestApplication): OpenAPIObject {
   const info = new DocumentBuilder()
     .setTitle('KStage API')
     .setDescription('Read-only K-pop data: groups, discographies, releases and concerts.')
     .setVersion('1')
+    // Ces deux erreurs peuvent venir de n'importe quelle adresse.
+    .addGlobalResponse(
+      {
+        status: 429,
+        type: Problem,
+        description: 'Too many requests. `Retry-After` says how many seconds to wait.',
+      },
+      { status: 503, type: Problem, description: 'The database is not reachable.' },
+    )
     .build()
   const document = SwaggerModule.createDocument(app, info)
 
