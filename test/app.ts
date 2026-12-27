@@ -1,12 +1,16 @@
 // Outils communs aux tests : une vraie application, ouverte sur un port libre, et de quoi
 // l'interroger.
+import type { LoggerService } from '@nestjs/common'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import { afterAll, beforeAll, expect } from 'vitest'
 import { createApp } from '../src/create-app.js'
 import { contractErrors } from './contract.js'
 
-export async function startApp(): Promise<{ app: NestExpressApplication; url: string }> {
-  const app = await createApp({ logger: false })
+/** `logger` reçoit le journal de l'application ; sans lui, elle se tait. */
+export async function startApp(
+  logger: LoggerService | false = false,
+): Promise<{ app: NestExpressApplication; url: string }> {
+  const app = await createApp({ logger })
   await app.listen(0, '127.0.0.1')
   return { app, url: await app.getUrl() }
 }

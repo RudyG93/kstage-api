@@ -15,7 +15,7 @@ export class PageQuery {
   })
   @IsOptional()
   @IsString()
-  @MaxLength(300)
+  @MaxLength(2000)
   cursor?: string
 
   @ApiProperty({ required: false, type: 'integer', minimum: 1, maximum: 100, default: 50 })
@@ -42,8 +42,8 @@ export function pageOf<Item>(item: Class<Item>) {
 }
 
 /**
- * Où s'arrête une page : la valeur qui trie la liste, puis un identifiant unique. Sans lui,
- * deux sorties du même jour à cheval sur deux pages se perdraient.
+ * Où s'arrête une page : la valeur qui trie la liste, puis de quoi départager les égalités.
+ * Sans quoi deux sorties du même jour, à cheval sur deux pages, se perdraient.
  */
 export type Position = [sort: string, id: string]
 

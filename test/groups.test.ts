@@ -147,8 +147,8 @@ describe('la discographie', () => {
   it('va du plus récent au plus ancien, sans jamais inventer un jour', async () => {
     const { data } = await read('paper-comet')
     expect(data.map((disc) => [disc.title, disc.release_date, disc.date_precision])).toEqual([
-      ['Second Orbit (Inst.)', '2026-03-09', 'day'],
       ['Second Orbit', '2026-03-09', 'day'],
+      ['Second Orbit (Inst.)', '2026-03-09', 'day'],
       ['Night Ferry', '2025-05', 'month'],
       ['Demo Tape', '2024', 'year'],
     ])
@@ -170,11 +170,31 @@ describe('la discographie', () => {
     const one = await read('paper-comet', { limit: '1' })
     const next = await read('paper-comet', { limit: '1', cursor: one.next_cursor! })
     expect([one, next].map(({ data }) => data[0]!.title)).toEqual([
-      'Second Orbit (Inst.)',
       'Second Orbit',
+      'Second Orbit (Inst.)',
     ])
     const pages = await readByTwos((params) => read('paper-comet', params))
     expect(pages).toEqual((await read('paper-comet')).data)
+  })
+
+  it('vient d’Apple Music s’il connaît l’artiste, sans doublon, ni lien, ni numéro', async () => {
+    const { data } = await read('comet')
+    expect(data.map((disc) => [disc.title, disc.release_date, disc.date_precision])).toEqual([
+      ['Long Way Round', '2026-01-16', 'day'],
+      // Un 1er du mois chez Apple est un vrai jour.
+      ['First Contact', '2021-10-01', 'day'],
+      ['Ice Core', '2020', 'year'],
+    ])
+    expect(data[0]).toEqual({
+      title: 'Long Way Round',
+      kind: 'album',
+      release_date: '2026-01-16',
+      date_precision: 'day',
+      kstage_url: 'https://kstage.vercel.app/groups/comet',
+      source: { name: 'Apple Music', url: null, license: null },
+    })
+    expect(JSON.stringify(data)).not.toMatch(/900\d/)
+    expect(await readByTwos((params) => read('comet', params))).toEqual(data)
   })
 
   it('est vide, sans erreur, pour un groupe sans disque', async () => {

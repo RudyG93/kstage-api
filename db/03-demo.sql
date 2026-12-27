@@ -59,10 +59,30 @@ from (values
   -- Un 1er du mois, un 1er janvier : le jour est peut-être inventé.
   ('paper-comet', '00000000-0000-4000-8000-000000000103', 'Night Ferry', 'ep', '2025-05-01'),
   ('paper-comet', '00000000-0000-4000-8000-000000000104', 'Demo Tape', 'single', '2024-01-01'),
+  -- Apple a déjà la liste de cet artiste : cette ligne ne sort pas.
+  ('comet', '00000000-0000-4000-8000-000000000107', 'Only On MusicBrainz', 'album', '2025-04-11'),
   ('quiet-harbor', '00000000-0000-4000-8000-000000000105', 'Breakwater', 'single', '2024-06-14'),
   ('no-picture-yet', '00000000-0000-4000-8000-000000000106', 'Unseen', 'single', '2026-12-02')
 ) as d (group_slug, mbid, title, kind, released_on)
 join public.groups as g on g.slug = d.group_slug;
+
+-- COMET est chez Apple Music : c'est cette liste-là qui compte.
+insert into public.apple_albums (group_id, album_id, title, kind, released_on, stores)
+select g.id, a.album_id, a.title, a.kind, a.released_on::date, a.stores::text[]
+from (values
+  ('comet', 9001, 'Long Way Round', 'album', '2026-01-16', '{us,kr}'),
+  -- Le même, traduit.
+  ('comet', 9002, '먼 길', 'album', '2026-01-16', '{us,jp}'),
+  -- Sorti seul pour annoncer l'album.
+  ('comet', 9003, 'Long Way Round', 'single', '2025-12-19', '{us}'),
+  -- Ressorti au Japon deux ans après. Et un vrai 1er du mois.
+  ('comet', 9004, 'First Contact', 'ep', '2023-06-14', '{jp}'),
+  ('comet', 9005, 'First Contact', 'ep', '2021-10-01', '{us}'),
+  -- Pour un vieux disque, Apple aussi ne connaît parfois que l'année.
+  ('comet', 9006, 'Ice Core', 'single', '2020-01-01', '{us}'),
+  ('no-picture-yet', 9007, 'Unseen', 'single', '2026-12-02', '{us}')
+) as a (group_slug, album_id, title, kind, released_on, stores)
+join public.groups as g on g.slug = a.group_slug;
 
 insert into public.sources (id, type, url) values
   ('00000000-0000-4000-8000-0000000000bb', 'kpop_wiki', 'https://kpop.fandom.com/wiki/Category:Releases');

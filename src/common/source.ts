@@ -59,6 +59,9 @@ export function kpopWikiPage(page: string): Source {
   }
 }
 
+/** Nommé sans lien : l'API ne renvoie pas vers un service d'écoute. */
+export const APPLE_MUSIC: Source = { name: 'Apple Music', url: null, license: null }
+
 export function musicBrainz(kind: 'artist' | 'release-group', mbid: string): Source {
   return { name: 'MusicBrainz', url: `https://musicbrainz.org/${kind}/${mbid}`, license: 'CC0' }
 }

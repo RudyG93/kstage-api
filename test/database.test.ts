@@ -30,11 +30,12 @@ const COLUMNS: { [View in keyof ApiViews]: Record<keyof ApiViews[View], string> 
   'api.discs': {
     group_slug: 'text',
     mbid: 'uuid',
+    album_id: 'bigint',
+    stores: 'text[]',
     title: 'text',
     kind: 'text',
-    release_date: 'text',
+    released_on: 'text',
     date_precision: 'text',
-    sort_key: 'text',
   },
   'api.releases': {
     id: 'uuid',
@@ -129,7 +130,7 @@ describe('les vues', () => {
     const { rows } = await admin.query<{ id: string }>(
       `select id from public.groups where slug = 'no-picture-yet'`,
     )
-    for (const table of ['discs', 'events']) {
+    for (const table of ['discs', 'apple_albums', 'events']) {
       const count = await admin.query(`select 1 from public.${table} where group_id = $1`, [
         rows[0]!.id,
       ])

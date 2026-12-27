@@ -39,6 +39,14 @@ curl "http://localhost:3000/v1/releases?group=paper-comet&from=2027-01-01&to=202
 Dates never claim more than what is known: `time` is `null` when only the day was announced, and
 a disc dated “May 2025” says `2025-05`. Every item names its source and its licence.
 
+## Limits
+
+- 60 requests per minute and 2,000 per day for each visitor. Beyond that: `429`, with
+  `Retry-After` in seconds.
+- Answers are cached for five minutes. `X-Cache` says where yours came from; `STALE` means the
+  database is down and you got the last known answer.
+- Data can be up to ten minutes behind KStage, counting your own browser's cache.
+
 ## Run it
 
 You only need Docker. The database is filled with made-up artists.
@@ -59,6 +67,7 @@ docker compose up --detach --wait db   # the test database, on port 5433
 npm test
 npm run check                          # types, lint, formatting
 npm run openapi                        # rewrite openapi.json after changing a route
+npm run load                           # load test, on a copy of the test database
 npm run dev                            # rebuild and restart on every change
 ```
 
@@ -74,6 +83,8 @@ flowchart LR
 - The API never reads a table. A dedicated PostgreSQL user sees a few views, and nothing else.
 - The views in [`db/02-api.sql`](db/02-api.sql) decide what is public.
 - [`openapi.json`](openapi.json) is generated from the code. Tests check real responses against it.
-- Tests run on a real PostgreSQL, not a mock.
+- Tests run on a real PostgreSQL, not a mock. Outages are played for real.
+- At most three connections to the database, whatever the traffic: the site always comes first.
+  Measurements are in [`docs/CHARGE.md`](docs/CHARGE.md) (in French).
 
 The reasons behind these choices are in [`docs/DECISIONS.md`](docs/DECISIONS.md) (in French).

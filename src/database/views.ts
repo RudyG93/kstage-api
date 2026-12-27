@@ -30,13 +30,17 @@ export interface MembersView {
 
 export interface DiscsView {
   group_slug: string
-  mbid: string
+  /** Son identifiant chez MusicBrainz. `null` : le disque vient d'Apple Music. */
+  mbid: string | null
+  /** Son numéro chez Apple. En texte : `pg` ne met pas un bigint dans un nombre JavaScript. */
+  album_id: string | null
+  /** Les boutiques d'Apple où ce numéro se vend : us, jp, kr, id. */
+  stores: string[]
   title: string
   kind: 'album' | 'ep' | 'single'
-  /** « 2025-05-14 », « 2025-05 » ou « 2025 », selon ce que `date_precision` dit savoir. */
-  release_date: string
+  /** Le jour tel que KStage le range. À couper selon `date_precision` avant de le montrer. */
+  released_on: string
   date_precision: 'day' | 'month' | 'year'
-  sort_key: string
 }
 
 /** Ce qu'une sortie et un concert ont en commun. */
