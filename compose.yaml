@@ -1,0 +1,46 @@
+# `docker compose up` : l'API sur http://localhost:3000, et une base pleine de données
+# inventées. Les mots de passe « demo » n'ouvrent rien d'autre que cette base.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: kstage
+      POSTGRES_PASSWORD: demo
+    volumes:
+      # Au premier démarrage, PostgreSQL joue ces fichiers dans l'ordre de leur numéro.
+      - ./db:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      # En mémoire : la base repart de zéro à chaque fois, donc suit toujours `db/`.
+      - /var/lib/postgresql/data
+    ports:
+      - '127.0.0.1:5433:5432'
+    healthcheck:
+      # Par le réseau, exprès : pendant qu'il joue les fichiers, PostgreSQL répond déjà en
+      # local, et l'API démarrerait sur une base à moitié remplie.
+      test: pg_isready -h 127.0.0.1 -U postgres -d kstage
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  api:
+    build: .
+    image: kstage-api
+    environment:
+      DATABASE_URL: postgres://kstage_api:demo@db:5432/kstage
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: wget -qO- http://127.0.0.1:3000/healthz
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    develop:
+      # `npm run dev` : l'image se refait quand le code change.
+      watch:
+        - action: rebuild
+          path: ./src
+        - action: rebuild
+          path: ./package.json

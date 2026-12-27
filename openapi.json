@@ -1,0 +1,226 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Service"
+        ]
+      }
+    },
+    "/v1/groups": {
+      "get": {
+        "description": "Without `q`, the main directory in alphabetical order. With `q`, every matching artist, best match first.",
+        "operationId": "GroupsController_list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Value of `next_cursor` in the previous page. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Searches names and aliases, in any script. Case and punctuation are ignored.",
+            "schema": {
+              "maxLength": 80,
+              "example": "comet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List groups and soloists",
+        "tags": [
+          "Groups"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "KStage API",
+    "description": "Read-only K-pop data: groups, discographies, releases and concerts.",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "about:blank"
+          },
+          "title": {
+            "type": "string",
+            "example": "Bad Request"
+          },
+          "status": {
+            "type": "number",
+            "example": 400
+          },
+          "detail": {
+            "type": "string",
+            "example": "limit must not be greater than 100"
+          },
+          "instance": {
+            "type": "string",
+            "example": "/v1/groups?limit=500"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance"
+        ]
+      },
+      "GroupSummary": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "paper-comet"
+          },
+          "name": {
+            "type": "string",
+            "example": "Paper Comet"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "group",
+              "soloist"
+            ]
+          },
+          "agency": {
+            "type": "string",
+            "nullable": true,
+            "example": "Tidal Works"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pre_debut",
+              "active",
+              "hiatus",
+              "disbanded"
+            ]
+          },
+          "kstage_url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://kstage.vercel.app/groups/paper-comet"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "kind",
+          "agency",
+          "status",
+          "kstage_url"
+        ]
+      },
+      "GroupPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupSummary"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "`null` on the last page."
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ]
+      }
+    }
+  }
+}
