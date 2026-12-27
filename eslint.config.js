@@ -11,4 +11,11 @@ export default defineConfig(
     // Un module NestJS est souvent une classe vide : tout est dans son décorateur.
     rules: { '@typescript-eslint/no-extraneous-class': 'off' },
   },
+  {
+    // La page de documentation est du JavaScript de navigateur. `tsc -p site` y vérifie déjà
+    // les noms et les types.
+    files: ['site/*.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    rules: { 'no-undef': 'off' },
+  },
 )

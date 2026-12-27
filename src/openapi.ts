@@ -1,5 +1,5 @@
 // Décrit l'API au format OpenAPI, à partir des décorateurs du code (`@ApiOkResponse`…).
-// `npm run openapi` l'écrit dans `openapi.json`, et un test échoue si ce fichier a vieilli.
+// `npm run openapi` l'écrit dans `site/openapi.json`, et un test échoue si ce fichier a vieilli.
 import type { INestApplication } from '@nestjs/common'
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger'
 import { Problem } from './common/problem.filter.js'

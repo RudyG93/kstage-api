@@ -12,7 +12,7 @@ Chaque choix important, en trois lignes : ce qu'on fait, ce qu'on a écarté, po
 
 - **Choix** : `db/02-api.sql` sert tel quel à la base d'essai et à la migration de KStage.
 - **Écarté** : une version pour les tests et une autre pour la vraie base.
-- **Pourquoi** : deux versions finissent toujours par différer. Le fichier a été essayé sur les 102 migrations de KStage, rejouées en local.
+- **Pourquoi** : deux versions finissent toujours par différer. Chaque jour, GitHub rejoue les migrations de KStage, compare ses vues à celles-ci, et relance tous les tests sur ses vraies tables.
 
 ## Kysely, sans ORM
 
@@ -62,6 +62,24 @@ Chaque choix important, en trois lignes : ce qu'on fait, ce qu'on a écarté, po
 - **Écarté** : `X-Forwarded-For`, l'en-tête habituel.
 - **Pourquoi** : chez Render, le visiteur peut le remplir d'avance, et changer d'identité à chaque demande. Render place Cloudflare devant tout le monde, et `CF-Connecting-IP` est écrit par lui.
 
+## La connexion à la base est vérifiée
+
+- **Choix** : l'API refuse de se connecter si le certificat reçu n'est pas signé par Supabase.
+- **Écarté** : chiffrer sans vérifier, le réglage qu'on trouve dans beaucoup d'exemples.
+- **Pourquoi** : sans vérification, on chiffre, mais sans savoir pour qui. Le certificat de Supabase est public, il est donc dans `certs/`.
+
+## La documentation est une page à part
+
+- **Choix** : une page statique sur GitHub Pages, écrite pour l'occasion, qui lit `openapi.json`.
+- **Écarté** : Swagger UI, servi par l'API elle-même.
+- **Pourquoi** : l'API dort après quinze minutes, et sa documentation dormirait avec elle. Cette page reste ouverte et explique l'attente. Elle ne compte pas non plus dans les 5 Go de Render.
+
+## Render surveille une adresse qui ne lit pas la base
+
+- **Choix** : le contrôle de santé de Render lit `/`, pas `/healthz`.
+- **Écarté** : `/healthz`, qui dit si la base répond.
+- **Pourquoi** : Render relance un serveur qui répond mal. Si la base tombe, relancer l'API ne répare rien, et vide le cache, qui était justement utile.
+
 ## Une panne n'est pas un bug
 
 - **Choix** : 503 si la base ne répond pas, 500 si le code a tort.
@@ -92,7 +110,7 @@ Chaque choix important, en trois lignes : ce qu'on fait, ce qu'on a écarté, po
 | --------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | `@nestjs/common`, `core`, `platform-express`              | Le cadre de l'application, au-dessus d'Express                                 |
 | `reflect-metadata`, `rxjs`                                | Exigés par NestJS                                                              |
-| `@nestjs/swagger`                                         | Écrit `openapi.json` depuis le code                                            |
+| `@nestjs/swagger`                                         | Écrit `site/openapi.json` depuis le code                                       |
 | `class-validator`, `class-transformer`                    | Vérifient et convertissent les paramètres ; ceux que NestJS attend             |
 | `kysely`, `pg`                                            | Écrire le SQL, et l'envoyer                                                    |
 | `vitest`, `ajv`, `ajv-formats` (développement)            | Les tests, et la comparaison des réponses au contrat                           |

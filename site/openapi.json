@@ -1,6 +1,48 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/": {
+      "get": {
+        "operationId": "HealthController_home",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Home"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. `Retry-After` says how many seconds to wait.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is not reachable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Where to find the documentation",
+        "tags": [
+          "Service"
+        ]
+      }
+    },
     "/healthz": {
       "get": {
         "operationId": "HealthController_check",
@@ -37,6 +79,7 @@
             }
           }
         },
+        "summary": "Check that the API can reach its database",
         "tags": [
           "Service"
         ]
@@ -564,6 +607,30 @@
           "status",
           "detail",
           "instance"
+        ]
+      },
+      "Home": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "KStage API"
+          },
+          "documentation_url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://rudyg93.github.io/kstage-api/"
+          },
+          "kstage_url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://kstage.vercel.app"
+          }
+        },
+        "required": [
+          "name",
+          "documentation_url",
+          "kstage_url"
         ]
       },
       "Health": {

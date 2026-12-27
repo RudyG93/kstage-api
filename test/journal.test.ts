@@ -31,6 +31,7 @@ it('ne dit pas qui demande', async () => {
 })
 
 it('ne se remplit pas des visites de contrôle réussies', async () => {
+  expect(await linesOf('/')).toEqual([])
   expect(await linesOf('/healthz')).toEqual([])
 })
 

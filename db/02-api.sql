@@ -149,7 +149,13 @@ left join public.sources as s on s.id = e.source_id
 where e.type = 'concert' and not e.hidden;
 
 -- L'utilisateur de l'API. Sans mot de passe ici : il ne peut pas encore se connecter.
-create role kstage_api login connection limit 5;
+-- Un utilisateur appartient à tout le serveur, pas à une base : il survit à une base effacée
+-- et refaite. D'où la question avant de le créer.
+do $$ begin
+  if not exists (select from pg_roles where rolname = 'kstage_api') then
+    create role kstage_api login connection limit 5;
+  end if;
+end $$;
 -- Deux filets de plus : lecture seule, et trois secondes au plus par demande.
 alter role kstage_api set default_transaction_read_only = on;
 alter role kstage_api set statement_timeout = '3s';

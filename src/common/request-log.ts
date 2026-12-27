@@ -4,6 +4,7 @@ import { Logger } from '@nestjs/common'
 import type { NextFunction, Request, Response } from 'express'
 
 const logger = new Logger('Request')
+const CHECKS = new Set(['/', '/healthz'])
 
 export function requestLog(request: Request, response: Response, next: NextFunction): void {
   const start = performance.now()
@@ -12,7 +13,7 @@ export function requestLog(request: Request, response: Response, next: NextFunct
     const { statusCode, writableFinished } = response
     // Les visites de contrôle réussies et les demandes refusées noieraient tout le reste. Le
     // guard signale déjà les refus, une fois par minute.
-    if (statusCode === 429 || (request.path === '/healthz' && statusCode === 200)) return
+    if (statusCode === 429 || (CHECKS.has(request.path) && statusCode === 200)) return
 
     const status = writableFinished ? statusCode : 'left'
     const cache = response.get('X-Cache') ?? ''

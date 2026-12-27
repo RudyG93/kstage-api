@@ -14,7 +14,7 @@
     "test": "vitest run",
     "load": "npm run build && node load/run.ts",
     "openapi": "vitest run test/openapi.test.ts --update",
-    "check": "tsc --noEmit && eslint . && prettier --check .",
+    "check": "tsc --noEmit && tsc -p site && eslint . && prettier --check .",
     "format": "prettier --write ."
   },
   "dependencies": {

@@ -38,16 +38,17 @@ where slug = 'paper-comet';
 update public.groups set wiki_page = 'Paper Comet', mbid = '00000000-0000-4000-8000-0000000000aa'
 where slug = 'paper-comet';
 
-insert into public.members (group_id, stage_name, status, on_hiatus)
-select g.id, m.stage_name, m.status::public.member_status, m.on_hiatus
+insert into public.members (group_id, stage_name, status, on_hiatus, slug)
+select g.id, m.stage_name, m.status::public.member_status, m.on_hiatus, m.slug
 from (values
-  ('paper-comet', 'Sol', 'active', false),
-  ('paper-comet', 'Haneul', 'active', false),
-  ('paper-comet', 'Mio', 'active', true),
-  ('paper-comet', 'Ari', 'former', false),
-  -- Le seul « membre » d'un soliste, c'est lui : sa fiche n'en montre aucun.
-  ('mio', 'Mio', 'active', false)
-) as m (group_slug, stage_name, status, on_hiatus)
+  ('paper-comet', 'Sol', 'active', false, null),
+  ('paper-comet', 'Haneul', 'active', false, null),
+  ('paper-comet', 'Mio', 'active', true, null),
+  ('paper-comet', 'Ari', 'former', false, null),
+  -- Le seul « membre » d'un soliste, c'est lui : sa fiche n'en montre aucun. Son slug est
+  -- celui de sa page : dans KStage, un déclencheur le recopie dans `groups.artist_slug`.
+  ('mio', 'Mio', 'active', false, 'mio-of-paper-comet')
+) as m (group_slug, stage_name, status, on_hiatus, slug)
 join public.groups as g on g.slug = m.group_slug;
 
 insert into public.discs (group_id, mbid, title, kind, released_on)
@@ -84,8 +85,8 @@ from (values
 ) as a (group_slug, album_id, title, kind, released_on, stores)
 join public.groups as g on g.slug = a.group_slug;
 
-insert into public.sources (id, type, url) values
-  ('00000000-0000-4000-8000-0000000000bb', 'kpop_wiki', 'https://kpop.fandom.com/wiki/Category:Releases');
+insert into public.sources (id, name, type, url) values
+  ('00000000-0000-4000-8000-0000000000bb', 'Releases', 'kpop_wiki', 'https://kpop.fandom.com/wiki/Release_Calendar');
 
 -- Les sorties de janvier 2027. `start_at` est écrit en heure de Corée.
 insert into public.events (id, group_id, type, title, start_at, status, hidden, source_url, source_id)
