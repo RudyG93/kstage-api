@@ -2,28 +2,42 @@
 
 A public, read-only API for [KStage](https://kstage.vercel.app), a K-pop calendar.
 
-> Work in progress. Available today: `GET /v1/groups` and `GET /healthz`.
-> Next: group details, discographies, releases and concerts.
+> Work in progress: every address below works, but the API is not online yet.
+
+| Address                       | What you get                                        |
+| ----------------------------- | --------------------------------------------------- |
+| `GET /v1/groups`              | Groups and soloists. `q` searches names and aliases |
+| `GET /v1/groups/{slug}`       | One of them, with its members                       |
+| `GET /v1/groups/{slug}/discs` | Its albums, EPs and singles                         |
+| `GET /v1/releases`            | Announced releases, by `group`, `from` and `to`     |
+| `GET /v1/concerts`            | Concerts, by `group`, `country`, `from` and `to`    |
+
+“Paper Comet releases in January 2027”:
 
 ```sh
-curl "http://localhost:3000/v1/groups?q=comet&limit=1"
+curl "http://localhost:3000/v1/releases?group=paper-comet&from=2027-01-01&to=2027-01-31"
 ```
 
 ```json
 {
   "data": [
     {
-      "slug": "comet",
-      "name": "COMET",
-      "kind": "group",
-      "agency": "Orbit Line",
-      "status": "active",
-      "kstage_url": "https://kstage.vercel.app/groups/comet"
+      "id": "00000000-0000-4000-8000-000000000201",
+      "title": "Third Orbit",
+      "date": "2027-01-18",
+      "time": "18:00",
+      "is_cancelled": false,
+      "group": { "slug": "paper-comet", "name": "Paper Comet" },
+      "kstage_url": "https://kstage.vercel.app/groups/paper-comet",
+      "source": { "name": "Kpop Official", "url": null, "license": null }
     }
   ],
-  "next_cursor": "WzAsImNvbWV0Il0"
+  "next_cursor": null
 }
 ```
+
+Dates never claim more than what is known: `time` is `null` when only the day was announced, and
+a disc dated “May 2025” says `2025-05`. Every item names its source and its licence.
 
 ## Run it
 

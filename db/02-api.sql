@@ -13,6 +13,7 @@ create schema api;
 -- `security_barrier` : les filtres de la vue passent toujours avant ceux de la demande.
 create view api.groups with (security_barrier) as
 select
+  g.id,
   g.slug,
   g.name,
   case when g.is_solo then 'soloist' else 'group' end as kind,
@@ -39,11 +40,103 @@ select
     from unnest(array[g.name, g.slug] || g.name_aliases) as spelling,
       regexp_replace(lower(normalize(spelling, nfc)), '[^[:alnum:]]+', '', 'g') as key
     where key <> ''
-  ) as search_keys
+  ) as search_keys,
+  g.wiki_page,
+  g.mbid
 from public.groups as g
 cross join (select (now() at time zone 'Asia/Seoul')::date as kst) as today
--- La règle de KStage : pas d'image, pas de publication.
+-- La règle de KStage : pas d'image, pas de publication. Elle n'est écrite qu'ici : les vues
+-- suivantes partent toutes de `api.groups`, donc aucune ne peut l'oublier.
 where g.image_url is not null;
+
+-- Nom de scène et statut, rien d'autre : ni vrai nom, ni naissance, ni raison d'un départ.
+create view api.members with (security_barrier) as
+select
+  g.slug as group_slug,
+  m.stage_name,
+  case when m.status = 'active' and m.on_hiatus then 'hiatus' else m.status::text end as status
+from public.members as m
+join api.groups as g on g.id = m.group_id
+-- Un soliste est rangé dans KStage comme un groupe d'un seul membre : lui-même.
+where g.kind = 'group';
+
+create view api.discs with (security_barrier) as
+select
+  g.slug as group_slug,
+  d.mbid,
+  d.title,
+  d.kind,
+  d.released_on::text as sort_key,
+  -- KStage range « mai 2021 » au 1er mai, et « 2021 » au 1er janvier, sans le noter. Un 1er du
+  -- mois est donc peut-être inventé : on ne donne que ce qui est sûr.
+  left(d.released_on::text, known.length) as release_date,
+  case known.length when 4 then 'year' when 7 then 'month' else 'day' end as date_precision
+from public.discs as d
+join api.groups as g on g.id = d.group_id
+cross join lateral (
+  select case
+    when to_char(d.released_on, 'MM-DD') = '01-01' then 4
+    when to_char(d.released_on, 'DD') = '01' then 7
+    else 10
+  end as length
+) as known;
+
+create view api.releases with (security_barrier) as
+select
+  e.id,
+  g.slug as group_slug,
+  g.name as group_name,
+  g.kstage_path,
+  g.is_unlisted,
+  e.title,
+  korea.day::text as date,
+  hour.known as time,
+  e.status = 'cancelled' as is_cancelled,
+  coalesce(e.source_url, s.url) as source_url,
+  -- Dans une journée, les heures inconnues viennent après les autres.
+  korea.day::text || ' ' || coalesce(hour.known, '24:00') as sort_key
+from public.events as e
+join api.groups as g on g.id = e.group_id
+left join public.sources as s on s.id = e.source_id
+cross join lateral (
+  select (e.start_at at time zone 'Asia/Seoul')::date as day
+) as korea
+-- « tentative » : le jour est annoncé, pas l'heure. KStage en range une quand même, minuit ou
+-- 18:00 selon le robot : elle est inventée, on ne la donne jamais.
+cross join lateral (
+  select case when e.status = 'confirmed'
+    then to_char(e.start_at at time zone 'Asia/Seoul', 'HH24:MI') end as known
+) as hour
+where e.type = 'release' and not e.hidden;
+
+create view api.concerts with (security_barrier) as
+select
+  e.id,
+  g.slug as group_slug,
+  g.name as group_name,
+  g.kstage_path,
+  g.is_unlisted,
+  -- KStage écrit « Paris — Low Tide » : la ville a déjà son champ.
+  case when starts_with(e.title, e.city || ' — ')
+    then substr(e.title, length(e.city || ' — ') + 1)
+    else e.title
+  end as tour,
+  -- Le jour dans la ville du concert, que KStage range à minuit, heure de Corée. Le relire
+  -- dans un autre fuseau l'avancerait d'un jour.
+  (e.start_at at time zone 'Asia/Seoul')::date::text as start_date,
+  (coalesce(e.end_at, e.start_at) at time zone 'Asia/Seoul')::date::text as end_date,
+  e.venue,
+  e.city,
+  e.country,
+  -- La même adresse que sur le site : « United States » → « united-states ».
+  regexp_replace(lower(e.country), '[^a-z0-9]+', '-', 'g') as country_slug,
+  e.ticket_url,
+  e.status = 'cancelled' as is_cancelled,
+  coalesce(e.source_url, s.url) as source_url
+from public.events as e
+join api.groups as g on g.id = e.group_id
+left join public.sources as s on s.id = e.source_id
+where e.type = 'concert' and not e.hidden;
 
 -- L'utilisateur de l'API. Sans mot de passe ici : il ne peut pas encore se connecter.
 create role kstage_api login connection limit 5;
@@ -52,4 +145,5 @@ alter role kstage_api set default_transaction_read_only = on;
 alter role kstage_api set statement_timeout = '3s';
 
 grant usage on schema api to kstage_api;
-grant select on api.groups to kstage_api;
+-- Vue par vue : une vue ajoutée demain ne s'ouvrira pas toute seule.
+grant select on api.groups, api.members, api.discs, api.releases, api.concerts to kstage_api;

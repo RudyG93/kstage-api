@@ -3,8 +3,9 @@
 // la documentation. Elles ne peuvent donc pas se contredire.
 import { ApiProperty } from '@nestjs/swagger'
 import { IsOptional, IsString, Matches, MaxLength } from 'class-validator'
-import { PageQuery } from '../common/pagination.js'
-import type { GroupsView } from '../database/views.js'
+import { pageOf, PageQuery } from '../common/pagination.js'
+import { Source } from '../common/source.js'
+import type { DiscsView, GroupsView, MembersView } from '../database/views.js'
 
 export class GroupsQuery extends PageQuery {
   @ApiProperty({
@@ -41,10 +42,62 @@ export class GroupSummary {
   kstage_url!: string
 }
 
-export class GroupPage {
-  @ApiProperty({ type: [GroupSummary] })
-  data!: GroupSummary[]
+export class GroupPage extends pageOf(GroupSummary) {}
 
-  @ApiProperty({ type: String, nullable: true, description: '`null` on the last page.' })
-  next_cursor!: string | null
+export class Member {
+  @ApiProperty({ example: 'Haneul' })
+  stage_name!: string
+
+  @ApiProperty({ enum: ['active', 'hiatus', 'former', 'pre_debut', 'deceased'] })
+  status!: MembersView['status']
 }
+
+export class GroupDetails extends GroupSummary {
+  @ApiProperty({ type: String, nullable: true, format: 'date', example: '2024-05-02' })
+  debut_date!: string | null
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    description: 'Only the year: the exact day is often unknown.',
+    example: null,
+  })
+  disbanded_year!: number | null
+
+  @ApiProperty({ type: [Member], description: 'Empty for a soloist.' })
+  members!: Member[]
+
+  @ApiProperty({ type: [Source] })
+  sources!: Source[]
+}
+
+export class GroupResponse {
+  @ApiProperty({ type: GroupDetails })
+  data!: GroupDetails
+}
+
+export class Disc {
+  @ApiProperty({ example: 'Night Ferry' })
+  title!: string
+
+  @ApiProperty({ enum: ['album', 'ep', 'single'] })
+  kind!: DiscsView['kind']
+
+  @ApiProperty({
+    pattern: '^\\d{4}(-\\d{2}){0,2}$',
+    description: 'As precise as `date_precision` says: `2025-05-14`, `2025-05` or `2025`.',
+    example: '2025-05',
+  })
+  release_date!: string
+
+  @ApiProperty({ enum: ['day', 'month', 'year'], example: 'month' })
+  date_precision!: DiscsView['date_precision']
+
+  @ApiProperty({ format: 'uri', example: 'https://kstage.vercel.app/groups/paper-comet' })
+  kstage_url!: string
+
+  @ApiProperty({ type: Source })
+  source!: Source
+}
+
+export class DiscPage extends pageOf(Disc) {}

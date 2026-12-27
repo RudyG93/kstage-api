@@ -33,6 +33,11 @@ jobs:
         run: |
           curl --fail --silent --show-error http://localhost:3000/healthz
           curl --fail --silent --show-error "http://localhost:3000/v1/groups?q=paper" | tee /dev/stderr | grep --quiet '"slug":"paper-comet"'
+      # Sans date, l'API demande à Node.js quel jour on est à Séoul : à vérifier dans l'image.
+      - name: The calendar answers too
+        run: |
+          curl --fail --silent --show-error "http://localhost:3000/v1/releases" | tee /dev/stderr | grep --quiet '"title":"Out Today"'
+          curl --fail --silent --show-error "http://localhost:3000/v1/concerts?from=2027-03-01" | grep --quiet '"tour":"Low Tide"'
       - name: The image is small and does not run as root
         run: |
           user=$(docker compose exec -T api id -u)

@@ -34,3 +34,88 @@ insert into public.groups (slug, name, image_url, part_of)
 select 'paper-comet-dawn', 'Paper Comet Dawn', 'x', id
 from public.groups
 where slug = 'paper-comet';
+
+update public.groups set wiki_page = 'Paper Comet', mbid = '00000000-0000-4000-8000-0000000000aa'
+where slug = 'paper-comet';
+
+insert into public.members (group_id, stage_name, status, on_hiatus)
+select g.id, m.stage_name, m.status::public.member_status, m.on_hiatus
+from (values
+  ('paper-comet', 'Sol', 'active', false),
+  ('paper-comet', 'Haneul', 'active', false),
+  ('paper-comet', 'Mio', 'active', true),
+  ('paper-comet', 'Ari', 'former', false),
+  -- Le seul « membre » d'un soliste, c'est lui : sa fiche n'en montre aucun.
+  ('mio', 'Mio', 'active', false)
+) as m (group_slug, stage_name, status, on_hiatus)
+join public.groups as g on g.slug = m.group_slug;
+
+insert into public.discs (group_id, mbid, title, kind, released_on)
+select g.id, d.mbid::uuid, d.title, d.kind, d.released_on::date
+from (values
+  ('paper-comet', '00000000-0000-4000-8000-000000000101', 'Second Orbit', 'album', '2026-03-09'),
+  -- Deux disques le même jour : l'ordre doit rester le même d'une page à l'autre.
+  ('paper-comet', '00000000-0000-4000-8000-000000000102', 'Second Orbit (Inst.)', 'album', '2026-03-09'),
+  -- Un 1er du mois, un 1er janvier : le jour est peut-être inventé.
+  ('paper-comet', '00000000-0000-4000-8000-000000000103', 'Night Ferry', 'ep', '2025-05-01'),
+  ('paper-comet', '00000000-0000-4000-8000-000000000104', 'Demo Tape', 'single', '2024-01-01'),
+  ('quiet-harbor', '00000000-0000-4000-8000-000000000105', 'Breakwater', 'single', '2024-06-14'),
+  ('no-picture-yet', '00000000-0000-4000-8000-000000000106', 'Unseen', 'single', '2026-12-02')
+) as d (group_slug, mbid, title, kind, released_on)
+join public.groups as g on g.slug = d.group_slug;
+
+insert into public.sources (id, type, url) values
+  ('00000000-0000-4000-8000-0000000000bb', 'kpop_wiki', 'https://kpop.fandom.com/wiki/Category:Releases');
+
+-- Les sorties de janvier 2027. `start_at` est écrit en heure de Corée.
+insert into public.events (id, group_id, type, title, start_at, status, hidden, source_url, source_id)
+select e.id::uuid, g.id, e.type::public.event_type, e.title, e.start_at::timestamptz,
+  e.status::public.event_status, e.hidden, e.source_url, e.source_id::uuid
+from (values
+  -- Une vraie heure, y compris à minuit.
+  ('00000000-0000-4000-8000-000000000201', 'paper-comet', 'release', 'Paper Comet 3rd EP – Third Orbit (2027)', '2027-01-18 18:00+09', 'confirmed', false, 'https://kpopofficial.com/album/third-orbit/', null),
+  ('00000000-0000-4000-8000-000000000202', 'low-tide-club', 'release', 'Undertow', '2027-01-18 00:00+09', 'confirmed', false, 'https://www.youtube.com/watch?v=aaaaaaaaaaa', null),
+  -- Jour connu, heure inconnue : rangée à minuit, ou à 18:00 par le robot des débuts.
+  ('00000000-0000-4000-8000-000000000203', 'velvet-static', 'release', 'Snowfield', '2027-01-18 00:00+09', 'tentative', false, 'https://kpop.fandom.com/wiki/Snowfield', null),
+  -- La même journée, sans heure elle non plus : seul l'identifiant les départage.
+  ('00000000-0000-4000-8000-000000000212', 'mio', 'release', 'Small Hours', '2027-01-18 00:00+09', 'tentative', false, null, null),
+  ('00000000-0000-4000-8000-000000000204', 'n-ova', 'release', '(N)O-VA debut', '2027-01-20 18:00+09', 'tentative', false, 'https://en.wikipedia.org/wiki/2027_in_South_Korean_music', null),
+  -- Le premier et le dernier jour du mois, qui sont encore la veille en Europe.
+  ('00000000-0000-4000-8000-000000000205', 'comet', 'release', 'Perihelion', '2027-01-01 00:00+09', 'tentative', false, null, '00000000-0000-4000-8000-0000000000bb'),
+  ('00000000-0000-4000-8000-000000000206', 'comet', 'release', 'Aphelion', '2027-02-01 00:00+09', 'tentative', false, null, null),
+  -- Annulée : montrée, et signalée.
+  ('00000000-0000-4000-8000-000000000207', 'sundial', 'release', 'Noon', '2027-01-25 18:00+09', 'cancelled', false, 'https://kpop.fandom.com/wiki/Noon', null),
+  -- Un artiste discret : seulement si on le demande.
+  ('00000000-0000-4000-8000-000000000208', 'quiet-harbor', 'release', 'Low Lights', '2027-01-12 18:00+09', 'confirmed', false, null, null),
+  -- Jamais montrées : cachée, groupe sans image, et un clip, qui n'est pas une sortie.
+  ('00000000-0000-4000-8000-000000000209', 'paper-comet', 'release', 'Third Orbit (duplicate)', '2027-01-19 18:00+09', 'confirmed', true, null, null),
+  ('00000000-0000-4000-8000-000000000210', 'no-picture-yet', 'release', 'Unseen Again', '2027-01-13 18:00+09', 'confirmed', false, null, null),
+  ('00000000-0000-4000-8000-000000000211', 'paper-comet', 'mv', 'Paper Comet ''Third Orbit'' MV', '2027-01-18 18:00+09', 'confirmed', false, null, null)
+) as e (id, group_slug, type, title, start_at, status, hidden, source_url, source_id)
+join public.groups as g on g.slug = e.group_slug;
+
+-- Hier et aujourd'hui, pour la règle « sans date, on part d'aujourd'hui ».
+insert into public.events (group_id, type, title, start_at, status)
+select g.id, 'release', e.title, (e.day || ' 00:00+09')::timestamptz, 'tentative'
+from (select (now() at time zone 'Asia/Seoul')::date as kst) as today
+cross join lateral (values ('Out Today', today.kst), ('Out Yesterday', today.kst - 1)) as e (title, day)
+join public.groups as g on g.slug = 'halfcomet';
+
+-- Les concerts : le jour dans la ville, rangé à minuit, heure de Corée.
+insert into public.events
+  (id, group_id, type, title, start_at, end_at, status, hidden, venue, city, country, ticket_url, source_url)
+select e.id::uuid, g.id, 'concert', e.title, e.start_at::timestamptz, e.end_at::timestamptz,
+  e.status::public.event_status, e.hidden, e.venue, e.city, e.country, e.ticket_url, e.source_url
+from (values
+  -- Deux soirs, et une billetterie.
+  ('00000000-0000-4000-8000-000000000301', 'paper-comet', 'Paris — Low Tide', '2027-03-06 00:00+09', '2027-03-07 00:00+09', 'confirmed', false, 'Salle des Quais', 'Paris', 'France', 'https://tickets.example/low-tide', 'https://kpop.fandom.com/wiki/Low_Tide'),
+  ('00000000-0000-4000-8000-000000000302', 'paper-comet', 'Los Angeles — Low Tide', '2027-03-14 00:00+09', '2027-03-14 00:00+09', 'confirmed', false, null, 'Los Angeles', 'United States', null, 'https://kpop.fandom.com/wiki/Low_Tide'),
+  -- Le même jour que le précédent, ailleurs.
+  ('00000000-0000-4000-8000-000000000307', 'comet', 'Tokyo — Perihelion', '2027-03-14 00:00+09', '2027-03-14 00:00+09', 'confirmed', false, 'Hall Kita', 'Tokyo', 'Japan', null, null),
+  -- Saisi à la main : ni fin, ni pays, ni source.
+  ('00000000-0000-4000-8000-000000000303', 'sundial', 'Solstice Fan Meeting', '2027-03-20 00:00+09', null, 'cancelled', false, null, 'Seoul', null, null, null),
+  ('00000000-0000-4000-8000-000000000304', 'quiet-harbor', 'Busan — Harbor Night', '2027-03-08 00:00+09', '2027-03-08 00:00+09', 'confirmed', false, 'Pier 4', 'Busan', 'South Korea', null, null),
+  ('00000000-0000-4000-8000-000000000305', 'paper-comet', 'Lyon — Low Tide', '2027-03-09 00:00+09', '2027-03-09 00:00+09', 'confirmed', true, null, 'Lyon', 'France', null, null),
+  ('00000000-0000-4000-8000-000000000306', 'no-picture-yet', 'Osaka — Unseen', '2027-03-10 00:00+09', '2027-03-10 00:00+09', 'confirmed', false, null, 'Osaka', 'Japan', null, null)
+) as e (id, group_slug, title, start_at, end_at, status, hidden, venue, city, country, ticket_url, source_url)
+join public.groups as g on g.slug = e.group_slug;

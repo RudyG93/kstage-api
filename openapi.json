@@ -96,6 +96,322 @@
           "Groups"
         ]
       }
+    },
+    "/v1/groups/{slug}": {
+      "get": {
+        "operationId": "GroupsController_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "paper-comet",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a group or soloist, with its members",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/v1/groups/{slug}/discs": {
+      "get": {
+        "operationId": "GroupsController_listDiscs",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "paper-comet",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Value of `next_cursor` in the previous page. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List its albums, EPs and singles, newest first",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/v1/releases": {
+      "get": {
+        "description": "Days and times are Korean (UTC+9). `time` is `null` when only the day is known. For a full back catalogue, use `/v1/groups/{slug}/discs`.",
+        "operationId": "CalendarController_listReleases",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Value of `next_cursor` in the previous page. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "group",
+            "required": false,
+            "in": "query",
+            "description": "Slug of a group or soloist. Little-known artists only appear when named here.",
+            "schema": {
+              "example": "paper-comet",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First day, included. Today in Korea by default.",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Last day, included.",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleasePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The group does not exist.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List announced releases, soonest first",
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
+    "/v1/concerts": {
+      "get": {
+        "description": "Days are local to the city of the concert. A run of several nights is one item, from `start_date` to `end_date`, and matches when any part of it falls between `from` and `to`.",
+        "operationId": "CalendarController_listConcerts",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Value of `next_cursor` in the previous page. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "group",
+            "required": false,
+            "in": "query",
+            "description": "Slug of a group or soloist. Little-known artists only appear when named here.",
+            "schema": {
+              "example": "paper-comet",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First day, included. Today in Korea by default.",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Last day, included.",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "required": false,
+            "in": "query",
+            "description": "Country, by its English name. `United States` and `united-states` both work.",
+            "schema": {
+              "example": "france",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConcertPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The group does not exist.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List concerts, soonest first",
+        "tags": [
+          "Calendar"
+        ]
+      }
     }
   },
   "info": {
@@ -208,6 +524,406 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GroupSummary"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "`null` on the last page."
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ]
+      },
+      "Member": {
+        "type": "object",
+        "properties": {
+          "stage_name": {
+            "type": "string",
+            "example": "Haneul"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "hiatus",
+              "former",
+              "pre_debut",
+              "deceased"
+            ]
+          }
+        },
+        "required": [
+          "stage_name",
+          "status"
+        ]
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Kpop Wiki"
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "https://kpop.fandom.com/wiki/Paper_Comet"
+          },
+          "license": {
+            "type": "string",
+            "nullable": true,
+            "description": "Licence to respect when you reuse this item. `null` when none is stated.",
+            "example": "CC BY-SA 3.0"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "license"
+        ]
+      },
+      "GroupDetails": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "paper-comet"
+          },
+          "name": {
+            "type": "string",
+            "example": "Paper Comet"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "group",
+              "soloist"
+            ]
+          },
+          "agency": {
+            "type": "string",
+            "nullable": true,
+            "example": "Tidal Works"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pre_debut",
+              "active",
+              "hiatus",
+              "disbanded"
+            ]
+          },
+          "kstage_url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://kstage.vercel.app/groups/paper-comet"
+          },
+          "debut_date": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "2024-05-02"
+          },
+          "disbanded_year": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Only the year: the exact day is often unknown.",
+            "example": null
+          },
+          "members": {
+            "description": "Empty for a soloist.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "kind",
+          "agency",
+          "status",
+          "kstage_url",
+          "debut_date",
+          "disbanded_year",
+          "members",
+          "sources"
+        ]
+      },
+      "GroupResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GroupDetails"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "Disc": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Night Ferry"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "album",
+              "ep",
+              "single"
+            ]
+          },
+          "release_date": {
+            "type": "string",
+            "pattern": "^\\d{4}(-\\d{2}){0,2}$",
+            "description": "As precise as `date_precision` says: `2025-05-14`, `2025-05` or `2025`.",
+            "example": "2025-05"
+          },
+          "date_precision": {
+            "type": "string",
+            "enum": [
+              "day",
+              "month",
+              "year"
+            ],
+            "example": "month"
+          },
+          "kstage_url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://kstage.vercel.app/groups/paper-comet"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "release_date",
+          "date_precision",
+          "kstage_url",
+          "source"
+        ]
+      },
+      "DiscPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Disc"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "`null` on the last page."
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ]
+      },
+      "GroupRef": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "paper-comet"
+          },
+          "name": {
+            "type": "string",
+            "example": "Paper Comet"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ]
+      },
+      "Release": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_cancelled": {
+            "type": "boolean",
+            "example": false
+          },
+          "group": {
+            "$ref": "#/components/schemas/GroupRef"
+          },
+          "kstage_url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://kstage.vercel.app/groups/paper-comet"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "title": {
+            "type": "string",
+            "example": "Third Orbit"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Day in Korea.",
+            "example": "2027-01-18"
+          },
+          "time": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "Korean time (UTC+9). `null` when it is not known.",
+            "example": "18:00"
+          }
+        },
+        "required": [
+          "id",
+          "is_cancelled",
+          "group",
+          "kstage_url",
+          "source",
+          "title",
+          "date",
+          "time"
+        ]
+      },
+      "ReleasePage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Release"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "`null` on the last page."
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ]
+      },
+      "Concert": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_cancelled": {
+            "type": "boolean",
+            "example": false
+          },
+          "group": {
+            "$ref": "#/components/schemas/GroupRef"
+          },
+          "kstage_url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://kstage.vercel.app/groups/paper-comet"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "tour": {
+            "type": "string",
+            "example": "Low Tide"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-06"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Last night. There may be a day off in between.",
+            "example": "2027-03-07"
+          },
+          "venue": {
+            "type": "string",
+            "nullable": true,
+            "example": "Salle des Quais"
+          },
+          "city": {
+            "type": "string",
+            "nullable": true,
+            "example": "Paris"
+          },
+          "country": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name"
+            ],
+            "additionalProperties": false,
+            "example": {
+              "slug": "france",
+              "name": "France"
+            }
+          },
+          "ticket_url": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri"
+          }
+        },
+        "required": [
+          "id",
+          "is_cancelled",
+          "group",
+          "kstage_url",
+          "source",
+          "tour",
+          "start_date",
+          "end_date",
+          "venue",
+          "city",
+          "ticket_url"
+        ]
+      },
+      "ConcertPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Concert"
             }
           },
           "next_cursor": {
