@@ -2,6 +2,7 @@
 // Une colonne ajoutée là-bas s'ajoute ici. Le test `database.test.ts` compare les deux.
 
 export interface GroupsView {
+  id: string
   slug: string
   name: string
   kind: 'group' | 'soloist'
@@ -17,8 +18,62 @@ export interface GroupsView {
   is_unlisted: boolean
   /** Nom, slug et alias, réduits à leurs lettres et chiffres. */
   search_keys: string[]
+  wiki_page: string | null
+  mbid: string | null
+}
+
+export interface MembersView {
+  group_slug: string
+  stage_name: string
+  status: 'active' | 'hiatus' | 'former' | 'pre_debut' | 'deceased'
+}
+
+export interface DiscsView {
+  group_slug: string
+  mbid: string
+  title: string
+  kind: 'album' | 'ep' | 'single'
+  /** « 2025-05-14 », « 2025-05 » ou « 2025 », selon ce que `date_precision` dit savoir. */
+  release_date: string
+  date_precision: 'day' | 'month' | 'year'
+  sort_key: string
+}
+
+/** Ce qu'une sortie et un concert ont en commun. */
+export interface EventView {
+  id: string
+  group_slug: string
+  group_name: string
+  kstage_path: string
+  is_unlisted: boolean
+  is_cancelled: boolean
+  source_url: string | null
+}
+
+export interface ReleasesView extends EventView {
+  title: string
+  /** Le jour en Corée. */
+  date: string
+  /** « 18:00 », heure de Corée. `null` : l'heure n'est pas connue. */
+  time: string | null
+  sort_key: string
+}
+
+export interface ConcertsView extends EventView {
+  tour: string
+  start_date: string
+  end_date: string
+  venue: string | null
+  city: string | null
+  country: string | null
+  country_slug: string | null
+  ticket_url: string | null
 }
 
 export interface ApiViews {
   'api.groups': GroupsView
+  'api.members': MembersView
+  'api.discs': DiscsView
+  'api.releases': ReleasesView
+  'api.concerts': ConcertsView
 }

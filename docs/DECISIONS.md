@@ -12,7 +12,7 @@ Chaque choix important, en trois lignes : ce qu'on fait, ce qu'on a écarté, po
 
 - **Choix** : `db/02-api.sql` sert tel quel à la base d'essai et à la migration de KStage.
 - **Écarté** : une version pour les tests et une autre pour la vraie base.
-- **Pourquoi** : deux versions finissent toujours par différer. Le fichier a été essayé sur les 101 migrations de KStage, rejouées en local.
+- **Pourquoi** : deux versions finissent toujours par différer. Le fichier a été essayé sur les 102 migrations de KStage, rejouées en local.
 
 ## Kysely, sans ORM
 
@@ -25,6 +25,30 @@ Chaque choix important, en trois lignes : ce qu'on fait, ce qu'on a écarté, po
 - **Choix** : chaque page donne l'adresse de la suivante (`next_cursor`).
 - **Écarté** : les numéros de page.
 - **Pourquoi** : un artiste ajouté entre deux demandes décalerait tout. Un élément serait vu deux fois, ou jamais.
+
+## Ne jamais inventer une date
+
+- **Choix** : `time` est vide si l'heure n'est pas connue, et un disque dit `2025-05` quand le jour n'est pas sûr.
+- **Écarté** : rendre la date telle que KStage la range, à minuit ou le 1er du mois.
+- **Pourquoi** : celui qui lit l'API ne peut pas deviner qu'un minuit est faux. Prix à payer : un disque vraiment sorti un 1er du mois perd son jour.
+
+## Des jours, pas des instants
+
+- **Choix** : une date est un texte, « 2027-01-18 », de la base jusqu'à la réponse.
+- **Écarté** : le type `Date` de JavaScript.
+- **Pourquoi** : une `Date` a toujours une heure et un fuseau. Le 1er janvier à Séoul est encore le 31 décembre à Paris. Les tests passent aussi avec un serveur réglé sur Los Angeles.
+
+## Toutes les sources, chacune nommée
+
+- **Choix** : on garde toutes les sources de KStage. Chaque élément dit la sienne, et sa licence si elle en a une.
+- **Écarté** : une seule licence pour toute l'API, et l'exclusion des sites sans licence.
+- **Pourquoi** : les sources se mélangent, une licence unique serait fausse. Exclure aurait vidé le calendrier. Une source se retire en une ligne, dans la vue.
+
+## Un groupe inconnu est une erreur
+
+- **Choix** : `?group=aespaa` répond 404.
+- **Écarté** : une liste vide.
+- **Pourquoi** : une liste vide veut dire « rien de prévu ». Une faute de frappe ne doit pas y ressembler.
 
 ## Un paramètre inconnu est refusé
 
