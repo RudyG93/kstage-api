@@ -87,6 +87,7 @@ join public.groups as g on g.slug = a.group_slug;
 
 insert into public.sources (id, name, type, url) values
   ('00000000-0000-4000-8000-0000000000bb', 'Releases', 'kpop_wiki', 'https://kpop.fandom.com/wiki/Release_Calendar'),
+  ('00000000-0000-4000-8000-0000000000ee', 'Visitors', 'community', 'https://kstage.vercel.app/demo'),
   -- Deux sources que l'API ne redonne pas : KOPIS, et une que KStage ajouterait demain.
   ('00000000-0000-4000-8000-0000000000cc', 'Concerts in Korea', 'kopis', 'https://www.kopis.or.kr/demo'),
   ('00000000-0000-4000-8000-0000000000dd', 'Tomorrow', 'added_tomorrow', 'https://tomorrow.example');
@@ -106,7 +107,7 @@ from (values
   ('00000000-0000-4000-8000-000000000204', 'n-ova', 'release', '(N)O-VA debut', '2027-01-20 18:00+09', 'tentative', false, 'https://en.wikipedia.org/wiki/2027_in_South_Korean_music', null),
   -- Le premier et le dernier jour du mois, qui sont encore la veille en Europe.
   ('00000000-0000-4000-8000-000000000205', 'comet', 'release', 'Perihelion', '2027-01-01 00:00+09', 'tentative', false, null, '00000000-0000-4000-8000-0000000000bb'),
-  ('00000000-0000-4000-8000-000000000206', 'comet', 'release', 'Aphelion', '2027-02-01 00:00+09', 'tentative', false, null, null),
+  ('00000000-0000-4000-8000-000000000206', 'comet', 'release', 'Aphelion', '2027-02-01 00:00+09', 'tentative', false, null, '00000000-0000-4000-8000-0000000000ee'),
   -- Annulée : montrée, et signalée.
   ('00000000-0000-4000-8000-000000000207', 'sundial', 'release', 'Noon', '2027-01-25 18:00+09', 'cancelled', false, 'https://kpop.fandom.com/wiki/Noon', null),
   -- Un artiste discret : seulement si on le demande.

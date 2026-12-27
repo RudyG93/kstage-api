@@ -104,7 +104,9 @@ it('crédite chaque source, avec un lien quand il est permis', async () => {
     Undertow: { name: 'YouTube', url: null, license: null },
     // Sans adresse, la source est celle du robot qui a écrit la ligne.
     Perihelion: { name: 'Kpop Wiki', license: 'CC BY-SA 3.0' },
+    // Suggérée par un visiteur de KStage, puis saisie à la main.
     Aphelion: { name: 'KStage', url: null, license: null },
+    'Small Hours': { name: 'KStage', url: null, license: null },
   })
 })
 
