@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Start the test database
+        run: docker compose up --detach --wait db
+      - run: npm test
+
+  # Ce que ferait quelqu'un qui découvre le projet : une seule commande.
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --detach --build --wait
+      - name: The API answers with demo data
+        run: |
+          curl --fail --silent --show-error http://localhost:3000/healthz
+          curl --fail --silent --show-error "http://localhost:3000/v1/groups?q=paper" | tee /dev/stderr | grep --quiet '"slug":"paper-comet"'
+      - name: The image is small and does not run as root
+        run: |
+          user=$(docker compose exec -T api id -u)
+          size=$(($(docker image inspect kstage-api --format '{{.Size}}') / 1000000))
+          echo "user $user, $size MB"
+          test "$user" -ne 0
+          test "$size" -lt 300
+      - if: failure()
+        run: docker compose logs

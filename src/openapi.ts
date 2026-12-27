@@ -1,0 +1,23 @@
+// Décrit l'API au format OpenAPI, à partir des décorateurs du code (`@ApiOkResponse`…).
+// `npm run openapi` l'écrit dans `openapi.json`, et un test échoue si ce fichier a vieilli.
+import type { INestApplication } from '@nestjs/common'
+import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger'
+
+export function describeApi(app: INestApplication): OpenAPIObject {
+  const info = new DocumentBuilder()
+    .setTitle('KStage API')
+    .setDescription('Read-only K-pop data: groups, discographies, releases and concerts.')
+    .setVersion('1')
+    .build()
+  const document = SwaggerModule.createDocument(app, info)
+
+  // Nos erreurs ne sont pas en `application/json`, ce que NestJS écrit partout d'office.
+  for (const path of Object.values(document.paths)) {
+    for (const [status, response] of Object.entries(path.get?.responses ?? {})) {
+      if (Number(status) < 400 || !response || !('content' in response)) continue
+      const json = response.content?.['application/json']
+      if (json) response.content = { 'application/problem+json': json }
+    }
+  }
+  return document
+}
