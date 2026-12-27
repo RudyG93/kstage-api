@@ -35,6 +35,8 @@ const SITES: Record<string, { name: string; license: string | null; isLinked: bo
   'soompi.com': { name: 'Soompi', license: null, isLinked: false },
   'youtube.com': YOUTUBE,
   'youtu.be': YOUTUBE,
+  // Une date suggérée par un visiteur du site.
+  'kstage.vercel.app': { name: 'KStage', license: null, isLinked: false },
 }
 
 /** La source d'une sortie ou d'un concert, d'après l'adresse où KStage l'a lu. */

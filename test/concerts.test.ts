@@ -64,6 +64,17 @@ describe('les filtres', () => {
   })
 })
 
+describe('les sources que l’API ne redonne pas', () => {
+  it('ne montre pas un concert appris par KOPIS', async () => {
+    expect(cities(await list({ ...SPRING, group: 'velvet-static' }))).toEqual([])
+  })
+
+  it('ne donne pas de billetterie en Corée : elle vient peut-être de KOPIS', async () => {
+    const { data } = await list({ ...SPRING, group: 'quiet-harbor' })
+    expect(data).toMatchObject([{ city: 'Busan', ticket_url: null }])
+  })
+})
+
 describe('la visibilité', () => {
   it('ne montre ni concert caché, ni groupe sans image, ni artiste discret', async () => {
     expect(cities(await list(SPRING))).toEqual(['Paris', 'Los Angeles', 'Tokyo', 'Seoul'])

@@ -1077,7 +1077,8 @@
           "ticket_url": {
             "type": "string",
             "nullable": true,
-            "format": "uri"
+            "format": "uri",
+            "description": "Always `null` for concerts in South Korea."
           }
         },
         "required": [

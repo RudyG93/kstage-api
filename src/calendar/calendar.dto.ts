@@ -139,7 +139,12 @@ export class Concert extends CalendarItem {
   })
   country!: { slug: string; name: string } | null
 
-  @ApiProperty({ type: String, nullable: true, format: 'uri' })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    format: 'uri',
+    description: 'Always `null` for concerts in South Korea.',
+  })
   ticket_url!: string | null
 }
 

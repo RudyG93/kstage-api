@@ -86,7 +86,11 @@ from (values
 join public.groups as g on g.slug = a.group_slug;
 
 insert into public.sources (id, name, type, url) values
-  ('00000000-0000-4000-8000-0000000000bb', 'Releases', 'kpop_wiki', 'https://kpop.fandom.com/wiki/Release_Calendar');
+  ('00000000-0000-4000-8000-0000000000bb', 'Releases', 'kpop_wiki', 'https://kpop.fandom.com/wiki/Release_Calendar'),
+  ('00000000-0000-4000-8000-0000000000ee', 'Visitors', 'community', 'https://kstage.vercel.app/demo'),
+  -- Deux sources que l'API ne redonne pas : KOPIS, et une que KStage ajouterait demain.
+  ('00000000-0000-4000-8000-0000000000cc', 'Concerts in Korea', 'kopis', 'https://www.kopis.or.kr/demo'),
+  ('00000000-0000-4000-8000-0000000000dd', 'Tomorrow', 'added_tomorrow', 'https://tomorrow.example');
 
 -- Les sorties de janvier 2027. `start_at` est écrit en heure de Corée.
 insert into public.events (id, group_id, type, title, start_at, status, hidden, source_url, source_id)
@@ -103,14 +107,16 @@ from (values
   ('00000000-0000-4000-8000-000000000204', 'n-ova', 'release', '(N)O-VA debut', '2027-01-20 18:00+09', 'tentative', false, 'https://en.wikipedia.org/wiki/2027_in_South_Korean_music', null),
   -- Le premier et le dernier jour du mois, qui sont encore la veille en Europe.
   ('00000000-0000-4000-8000-000000000205', 'comet', 'release', 'Perihelion', '2027-01-01 00:00+09', 'tentative', false, null, '00000000-0000-4000-8000-0000000000bb'),
-  ('00000000-0000-4000-8000-000000000206', 'comet', 'release', 'Aphelion', '2027-02-01 00:00+09', 'tentative', false, null, null),
+  ('00000000-0000-4000-8000-000000000206', 'comet', 'release', 'Aphelion', '2027-02-01 00:00+09', 'tentative', false, null, '00000000-0000-4000-8000-0000000000ee'),
   -- Annulée : montrée, et signalée.
   ('00000000-0000-4000-8000-000000000207', 'sundial', 'release', 'Noon', '2027-01-25 18:00+09', 'cancelled', false, 'https://kpop.fandom.com/wiki/Noon', null),
   -- Un artiste discret : seulement si on le demande.
   ('00000000-0000-4000-8000-000000000208', 'quiet-harbor', 'release', 'Low Lights', '2027-01-12 18:00+09', 'confirmed', false, null, null),
-  -- Jamais montrées : cachée, groupe sans image, et un clip, qui n'est pas une sortie.
+  -- Jamais montrées : cachée, groupe sans image, source pas encore admise, et un clip, qui
+  -- n'est pas une sortie.
   ('00000000-0000-4000-8000-000000000209', 'paper-comet', 'release', 'Third Orbit (duplicate)', '2027-01-19 18:00+09', 'confirmed', true, null, null),
   ('00000000-0000-4000-8000-000000000210', 'no-picture-yet', 'release', 'Unseen Again', '2027-01-13 18:00+09', 'confirmed', false, null, null),
+  ('00000000-0000-4000-8000-000000000213', 'paper-comet', 'release', 'Unchecked', '2027-01-14 18:00+09', 'confirmed', false, 'https://tomorrow.example/unchecked', '00000000-0000-4000-8000-0000000000dd'),
   ('00000000-0000-4000-8000-000000000211', 'paper-comet', 'mv', 'Paper Comet ''Third Orbit'' MV', '2027-01-18 18:00+09', 'confirmed', false, null, null)
 ) as e (id, group_slug, type, title, start_at, status, hidden, source_url, source_id)
 join public.groups as g on g.slug = e.group_slug;
@@ -124,19 +130,21 @@ join public.groups as g on g.slug = 'halfcomet';
 
 -- Les concerts : le jour dans la ville, rangé à minuit, heure de Corée.
 insert into public.events
-  (id, group_id, type, title, start_at, end_at, status, hidden, venue, city, country, ticket_url, source_url)
+  (id, group_id, type, title, start_at, end_at, status, hidden, venue, city, country, ticket_url, source_url, source_id)
 select e.id::uuid, g.id, 'concert', e.title, e.start_at::timestamptz, e.end_at::timestamptz,
-  e.status::public.event_status, e.hidden, e.venue, e.city, e.country, e.ticket_url, e.source_url
+  e.status::public.event_status, e.hidden, e.venue, e.city, e.country, e.ticket_url, e.source_url,
+  e.source_id::uuid
 from (values
   -- Deux soirs, et une billetterie.
-  ('00000000-0000-4000-8000-000000000301', 'paper-comet', 'Paris — Low Tide', '2027-03-06 00:00+09', '2027-03-07 00:00+09', 'confirmed', false, 'Salle des Quais', 'Paris', 'France', 'https://tickets.example/low-tide', 'https://kpop.fandom.com/wiki/Low_Tide'),
-  ('00000000-0000-4000-8000-000000000302', 'paper-comet', 'Los Angeles — Low Tide', '2027-03-14 00:00+09', '2027-03-14 00:00+09', 'confirmed', false, null, 'Los Angeles', 'United States', null, 'https://kpop.fandom.com/wiki/Low_Tide'),
+  ('00000000-0000-4000-8000-000000000301', 'paper-comet', 'Paris — Low Tide', '2027-03-06 00:00+09', '2027-03-07 00:00+09', 'confirmed', false, 'Salle des Quais', 'Paris', 'France', 'https://tickets.example/low-tide', 'https://kpop.fandom.com/wiki/Low_Tide', null),
+  ('00000000-0000-4000-8000-000000000302', 'paper-comet', 'Los Angeles — Low Tide', '2027-03-14 00:00+09', '2027-03-14 00:00+09', 'confirmed', false, null, 'Los Angeles', 'United States', null, 'https://kpop.fandom.com/wiki/Low_Tide', null),
   -- Le même jour que le précédent, ailleurs.
-  ('00000000-0000-4000-8000-000000000307', 'comet', 'Tokyo — Perihelion', '2027-03-14 00:00+09', '2027-03-14 00:00+09', 'confirmed', false, 'Hall Kita', 'Tokyo', 'Japan', null, null),
+  ('00000000-0000-4000-8000-000000000307', 'comet', 'Tokyo — Perihelion', '2027-03-14 00:00+09', '2027-03-14 00:00+09', 'confirmed', false, 'Hall Kita', 'Tokyo', 'Japan', null, null, null),
   -- Saisi à la main : ni fin, ni pays, ni source.
-  ('00000000-0000-4000-8000-000000000303', 'sundial', 'Solstice Fan Meeting', '2027-03-20 00:00+09', null, 'cancelled', false, null, 'Seoul', null, null, null),
-  ('00000000-0000-4000-8000-000000000304', 'quiet-harbor', 'Busan — Harbor Night', '2027-03-08 00:00+09', '2027-03-08 00:00+09', 'confirmed', false, 'Pier 4', 'Busan', 'South Korea', null, null),
-  ('00000000-0000-4000-8000-000000000305', 'paper-comet', 'Lyon — Low Tide', '2027-03-09 00:00+09', '2027-03-09 00:00+09', 'confirmed', true, null, 'Lyon', 'France', null, null),
-  ('00000000-0000-4000-8000-000000000306', 'no-picture-yet', 'Osaka — Unseen', '2027-03-10 00:00+09', '2027-03-10 00:00+09', 'confirmed', false, null, 'Osaka', 'Japan', null, null)
-) as e (id, group_slug, title, start_at, end_at, status, hidden, venue, city, country, ticket_url, source_url)
+  ('00000000-0000-4000-8000-000000000303', 'sundial', 'Solstice Fan Meeting', '2027-03-20 00:00+09', null, 'cancelled', false, null, 'Seoul', null, null, null, null),
+  ('00000000-0000-4000-8000-000000000304', 'quiet-harbor', 'Busan — Harbor Night', '2027-03-08 00:00+09', '2027-03-08 00:00+09', 'confirmed', false, 'Pier 4', 'Busan', 'South Korea', 'https://tickets.example/harbor-night', null, null),
+  ('00000000-0000-4000-8000-000000000305', 'paper-comet', 'Lyon — Low Tide', '2027-03-09 00:00+09', '2027-03-09 00:00+09', 'confirmed', true, null, 'Lyon', 'France', null, null, null),
+  ('00000000-0000-4000-8000-000000000306', 'no-picture-yet', 'Osaka — Unseen', '2027-03-10 00:00+09', '2027-03-10 00:00+09', 'confirmed', false, null, 'Osaka', 'Japan', null, null, null),
+  ('00000000-0000-4000-8000-000000000308', 'velvet-static', 'Incheon — Snowfield', '2027-03-21 00:00+09', '2027-03-21 00:00+09', 'confirmed', false, 'Hall Bada', 'Incheon', 'South Korea', null, 'https://www.kopis.or.kr/demo/1', '00000000-0000-4000-8000-0000000000cc')
+) as e (id, group_slug, title, start_at, end_at, status, hidden, venue, city, country, ticket_url, source_url, source_id)
 join public.groups as g on g.slug = e.group_slug;

@@ -52,4 +52,15 @@ DATABASE_URL="${server/postgres:demo@/kstage_api:demo@}/$copy" \
   ADMIN_DATABASE_URL="$server/$copy" \
   npx vitest run
 
+# Une source inconnue ne sort pas de l'API : quelqu'un doit décider si elle le peut.
+# Refusées pour l'instant : KOPIS (pas d'accord) et les émissions musicales (hors sujet).
+undecided=$(sql "$copy" -At -c "
+  select distinct type from public.sources
+  where id not in (select id from api.sources)
+    and type not in ('kopis', 'music_shows', 'added_tomorrow')")
+if [ -n "$undecided" ]; then
+  echo "New KStage source: $undecided. Allow it in api.sources (db/02-api.sql), or refuse it here."
+  exit 1
+fi
+
 sql postgres -c "drop database $copy with (force)"
