@@ -1,3 +1,4 @@
+# Ce que GitHub vérifie à chaque modification, et une fois par jour.
 name: CI
 
 on:

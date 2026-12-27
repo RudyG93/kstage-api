@@ -1,4 +1,5 @@
-// Vérifie qu'une vraie réponse respecte `site/openapi.json`, champ par champ.
+// Vérifie qu'une vraie réponse respecte `site/openapi.json`, champ par champ. `app.ts` l'appelle
+// pour chaque demande des tests.
 import { readFileSync } from 'node:fs'
 import type { OpenAPIObject } from '@nestjs/swagger'
 import { Ajv } from 'ajv'

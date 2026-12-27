@@ -1,3 +1,4 @@
+// Les réglages des tests, lus par `npm test`.
 import { defineConfig } from 'vitest/config'
 
 // Les tests lisent la base d'essai de `docker compose` (port 5433). Une autre base peut

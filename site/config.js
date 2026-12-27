@@ -1,5 +1,5 @@
 // @ts-check
-// Les seuls réglages de la page. Changer d'adresse ne demande que de changer une ligne ici.
+// Les seuls réglages de la page, lus par `page.js`. Changer d'adresse ne demande que de changer une ligne ici.
 
 // `docker compose up` ouvre aussi cette page : elle parle alors à l'API de cet ordinateur, où
 // les artistes sont inventés.

@@ -1,5 +1,6 @@
 // D'où vient une information, et sous quelle licence. Chaque réponse porte ce crédit : les
 // wikis l'exigent, et celui qui réutilise nos données doit pouvoir le reprendre.
+// Utilisé par les deux services, au moment d'écrire la réponse.
 import { ApiProperty } from '@nestjs/swagger'
 
 export class Source {

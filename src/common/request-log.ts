@@ -1,5 +1,6 @@
 // Une ligne de journal par demande : « GET /v1/groups?q=comet 200 4 ms MISS ».
 // Ni adresse IP, ni navigateur : ce journal dit comment va l'API, pas qui la lit.
+// Posé sur toute l'application par `create-app.ts`.
 import { Logger } from '@nestjs/common'
 import type { NextFunction, Request, Response } from 'express'
 

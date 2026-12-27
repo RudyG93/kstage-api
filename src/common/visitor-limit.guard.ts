@@ -1,7 +1,8 @@
-// Limite le nombre de demandes de chaque visiteur.
+// Limite le nombre de demandes de chaque visiteur. Posé sur toute l'application par
+// `app.module.ts`. La bibliothèque `@nestjs/throttler` compte ; ici, on dit qui, et combien.
 //
 // Un « guard » décide si une demande a le droit de continuer, avant tout le reste : cache,
-// vérification des paramètres, controller. En Express, ce serait le premier middleware.
+// vérification des paramètres, controller. En Express, ce serait un des premiers middlewares.
 import { Inject, Injectable, Logger, type ExecutionContext } from '@nestjs/common'
 import {
   normalizeIp,

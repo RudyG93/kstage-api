@@ -57,6 +57,7 @@ Ne rien ajouter après `postgres`, surtout pas `sslmode` : le chiffrement est d�
 
 ## Et après
 
+- **Après 60 jours sans rien changer dans le dépôt** : GitHub coupe le contrôle quotidien, après un e-mail. Le rallumer : onglet **Actions**, puis **CI**, puis **Enable workflow**.
 - **Changer de nom de domaine** : une ligne dans `site/config.js`, et `DOCS_URL` chez Render si la page déménage aussi.
 - **Changer une vue** : modifier `db/02-api.sql`, puis porter le changement dans une migration KStage. Tant que les deux diffèrent, le contrôle `kstage` est rouge.
 - **Retirer une colonne dans KStage** : PostgreSQL refuse tant qu'une vue de l'API la lit. Changer la vue d'abord.

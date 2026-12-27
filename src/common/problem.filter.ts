@@ -1,5 +1,6 @@
 // Toutes les erreurs de l'API ont la même forme : `application/problem+json` (RFC 9457).
 // Un outil qui sait lire une erreur sait donc les lire toutes.
+// Posé sur toute l'application par `create-app.ts`.
 import { STATUS_CODES } from 'node:http'
 import {
   Catch,

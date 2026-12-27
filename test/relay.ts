@@ -1,4 +1,5 @@
 // Un relais entre l'API et la base d'essai, pour jouer les pannes sans gêner les autres tests.
+// Utilisé par `outage.test.ts`.
 import net from 'node:net'
 
 export interface Relay {

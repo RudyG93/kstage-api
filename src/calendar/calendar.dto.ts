@@ -1,4 +1,5 @@
-// La forme des demandes et des réponses du calendrier.
+// La forme des demandes et des réponses du calendrier : ce que `calendar.controller.ts` accepte,
+// et ce que `calendar.service.ts` rend.
 import { BadRequestException } from '@nestjs/common'
 import { ApiProperty } from '@nestjs/swagger'
 import { IsOptional, IsString, MaxLength } from 'class-validator'

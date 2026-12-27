@@ -1,5 +1,5 @@
 // @ts-check
-// Parle à l'API. Rien ici ne touche à la page : `test/site.test.ts` peut donc l'essayer seul.
+// Parle à l'API, pour `page.js`. Rien ici ne touche à la page : `test/site.test.ts` peut donc l'essayer seul.
 
 /**
  * L'adresse complète d'une demande. Un champ vide ne s'écrit pas.

@@ -1,3 +1,4 @@
+// Les sorties : les jours de Corée, les heures jamais inventées, et ce qui reste caché.
 import { describe, expect, it } from 'vitest'
 import type { ReleasePage } from '../src/calendar/calendar.dto.js'
 import { releaseTitle } from '../src/calendar/release-title.js'

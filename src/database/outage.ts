@@ -1,5 +1,6 @@
 // Distingue une panne de la base d'une erreur dans notre code. La première passe toute seule :
 // on répond 503, « réessaie plus tard ». La seconde est un bug : 500, et il faut la corriger.
+// Utilisé par `problem.filter.ts`, qui répond, et `cache.ts`, qui ressort alors l'ancien.
 import pg from 'pg'
 
 // Les codes d'erreur de PostgreSQL vont par familles, données par leurs deux premiers signes.

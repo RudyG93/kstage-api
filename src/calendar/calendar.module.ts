@@ -1,4 +1,4 @@
-// Ce qui a une date : les sorties et les concerts.
+// Ce qui a une date : les sorties et les concerts. Branché dans `app.module.ts`.
 import { Module } from '@nestjs/common'
 import { GroupsModule } from '../groups/groups.module.js'
 import { CalendarController } from './calendar.controller.js'

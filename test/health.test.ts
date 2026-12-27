@@ -1,3 +1,4 @@
+// Les deux adresses de service, `/` et `/healthz`, y compris quand la base est arrêtée.
 import { afterEach, expect, it, vi } from 'vitest'
 import { startApp } from './app.js'
 import { contractErrors } from './contract.js'
