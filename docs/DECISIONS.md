@@ -38,11 +38,17 @@ Chaque choix important, en trois lignes : ce qu'on fait, ce qu'on a écarté, po
 - **Écarté** : le type `Date` de JavaScript.
 - **Pourquoi** : une `Date` a toujours une heure et un fuseau. Le 1er janvier à Séoul est encore le 31 décembre à Paris. Les tests passent aussi avec un serveur réglé sur Los Angeles.
 
-## Toutes les sources, chacune nommée
+## Chaque élément nomme sa source
 
-- **Choix** : on garde toutes les sources de KStage. Chaque élément dit la sienne, et sa licence si elle en a une.
+- **Choix** : chaque élément dit d'où il vient, et sa licence s'il y en a une.
 - **Écarté** : une seule licence pour toute l'API, et l'exclusion des sites sans licence.
-- **Pourquoi** : les sources se mélangent, une licence unique serait fausse. Exclure aurait vidé le calendrier. Une source se retire en une ligne, dans la vue.
+- **Pourquoi** : les sources se mélangent, une licence unique serait fausse. Exclure les sites sans licence aurait vidé le calendrier.
+
+## Une nouvelle source ne sort pas toute seule
+
+- **Choix** : la vue `api.sources` liste les sources qu'on redonne. Tout le reste est refusé.
+- **Écarté** : tout redonner, sauf une liste d'interdits. C'était le cas au début.
+- **Pourquoi** : KStage a branché KOPIS, le registre coréen des spectacles, sans que l'API le sache. Ses pages ne disent pas si on peut redonner ses dates, et l'API l'aurait fait. Les billetteries en Corée sont vides pour la même raison. Le contrôle quotidien signale toute source inconnue.
 
 ## Les disques : la liste d'Apple Music, comme sur le site
 

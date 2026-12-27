@@ -4,7 +4,16 @@
 
 ## 1. Les vues, dans la base de KStage
 
-`db/02-api.sql` devient, sans y changer un mot, la prochaine migration du dépôt KStage. Elle ne crée que des choses nouvelles : un schéma `api`, cinq vues, un utilisateur. Aucune table n'est modifiée.
+`db/02-api.sql` devient, sans y changer un mot, la prochaine migration du dépôt KStage. Elle ne crée que des choses nouvelles : un schéma `api`, six vues, un utilisateur. Aucune table n'est modifiée.
+
+Juste avant, vérifier que rien ne sera oublié : cette requête liste les sources d'où viennent les dates, et chacune doit être dans `api.sources`, ou refusée exprès.
+
+```sql
+select s.type, e.type, count(*)
+from events as e left join sources as s on s.id = e.source_id
+where e.type in ('release', 'concert') and not e.hidden
+group by 1, 2;
+```
 
 Pour revenir en arrière :
 

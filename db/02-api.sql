@@ -91,6 +91,17 @@ from (
 ) as d
 join api.groups as g on g.id = d.group_id;
 
+-- Les sources que l'API peut redonner. Une source ajoutée demain à KStage ne sort donc pas
+-- toute seule : il faut d'abord lire ses conditions, puis l'écrire ici.
+-- KOPIS, le registre coréen des spectacles, n'y est pas : ses pages ne disent pas si on a le
+-- droit de redonner ses dates. Cette vue sert aux deux suivantes, l'API ne la lit pas.
+create view api.sources with (security_barrier) as
+select id, url
+from public.sources
+where type in (
+  'community', 'kpop_wiki', 'kpop_wiki_concerts', 'kpopofficial', 'wikipedia', 'youtube_api'
+);
+
 create view api.releases with (security_barrier) as
 select
   e.id,
@@ -107,7 +118,7 @@ select
   korea.day::text || ' ' || coalesce(hour.known, '24:00') as sort_key
 from public.events as e
 join api.groups as g on g.id = e.group_id
-left join public.sources as s on s.id = e.source_id
+left join api.sources as s on s.id = e.source_id
 cross join lateral (
   select (e.start_at at time zone 'Asia/Seoul')::date as day
 ) as korea
@@ -117,7 +128,9 @@ cross join lateral (
   select case when e.status = 'confirmed'
     then to_char(e.start_at at time zone 'Asia/Seoul', 'HH24:MI') end as known
 ) as hour
-where e.type = 'release' and not e.hidden;
+where e.type = 'release' and not e.hidden
+  -- Sans source, c'est une saisie à la main.
+  and (e.source_id is null or s.id is not null);
 
 create view api.concerts with (security_barrier) as
 select
@@ -140,13 +153,15 @@ select
   e.country,
   -- La même adresse que sur le site : « United States » → « united-states ».
   regexp_replace(lower(e.country), '[^a-z0-9]+', '-', 'g') as country_slug,
-  e.ticket_url,
+  -- En Corée, KStage complète ses concerts avec les billetteries de KOPIS, sans le noter.
+  case when e.country is distinct from 'South Korea' then e.ticket_url end as ticket_url,
   e.status = 'cancelled' as is_cancelled,
   coalesce(e.source_url, s.url) as source_url
 from public.events as e
 join api.groups as g on g.id = e.group_id
-left join public.sources as s on s.id = e.source_id
-where e.type = 'concert' and not e.hidden;
+left join api.sources as s on s.id = e.source_id
+where e.type = 'concert' and not e.hidden
+  and (e.source_id is null or s.id is not null);
 
 -- L'utilisateur de l'API. Sans mot de passe ici : il ne peut pas encore se connecter.
 -- Un utilisateur appartient à tout le serveur, pas à une base : il survit à une base effacée

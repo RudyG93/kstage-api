@@ -74,6 +74,10 @@ describe('la visibilité', () => {
     expect((await request('/v1/releases?group=no-picture-yet')).status).toBe(404)
   })
 
+  it('ne montre pas une source que KStage vient d’ajouter, tant qu’on ne l’a pas admise', async () => {
+    expect(titles(await list({ ...JANUARY, group: 'paper-comet' }))).toEqual(['Third Orbit'])
+  })
+
   it('ne montre un artiste discret que si on le demande', async () => {
     expect(titles(await list(JANUARY))).not.toContain('Low Lights')
     expect(titles(await list({ ...JANUARY, group: 'quiet-harbor' }))).toEqual(['Low Lights'])
