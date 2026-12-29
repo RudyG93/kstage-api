@@ -1,8 +1,12 @@
-// Deux règles de KStage sont recopiées dans l'API : quels disques sont le même, et comment
-// nommer une sortie. Ce test lance le vrai code de KStage et le nôtre sur les mêmes cas tirés
-// au hasard. Si l'un change sans l'autre, il échoue. Lancé par `run.sh`, donc chaque jour.
+// Trois règles de KStage sont recopiées dans l'API : quels disques sont le même, comment nommer
+// une sortie, et qui la chante. Ce test lance le vrai code de KStage et le nôtre sur les mêmes
+// cas. Si l'un change sans l'autre, il échoue. Lancé par `run.sh`, donc chaque jour.
+//
+// Les cas viennent du hasard, et des tests de KStage : chaque nouvelle règle y arrive avec le
+// vrai titre qui l'a rendue nécessaire. Le hasard, lui, ne connaît que les règles d'hier.
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
+import { releaseArtist } from '../../src/calendar/release-artist.js'
 import { releaseTitle } from '../../src/calendar/release-title.js'
 import type { DiscsView } from '../../src/database/views.js'
 import { discographyOf } from '../../src/groups/discography.js'
@@ -17,6 +21,23 @@ const { mergeDiscs } = (await fromKstage('discs/merge.ts')) as {
 }
 const { displayEventTitle } = (await fromKstage('events/title.ts')) as {
   displayEventTitle: (title: string, group: string, episode: null, type: 'release') => string
+}
+const { artistOf } = (await fromKstage('events/listen.ts')) as {
+  artistOf: (release: {
+    type: 'release'
+    title: string
+    groups: { name: string; artist_slug: string | null }
+  }) => string
+}
+
+/** Tous les textes entre guillemets d'un fichier de KStage, sauf dans ses commentaires. */
+function textsOf(file: string): string[] {
+  const code = readFileSync(`${process.env.KSTAGE_DIR}/src/lib/${file}`, 'utf8')
+    .replace(/^import .*$/gm, '')
+    .replace(/^\s*\/\/.*$/gm, '')
+  return [...code.matchAll(/'([^'\n]+)'|"([^"\n]+)"|`([^`$]+)`/g)].map(([, ...found]) =>
+    found.find((text) => text !== undefined)!,
+  )
 }
 
 /** Un hasard qui rend toujours la même suite : un échec se rejoue à l'identique. */
@@ -40,13 +61,16 @@ const TITLES = [
   ['Café', 'CAFE', 'Cafe', 'Café (Remix)', 'カフェ'],
   ['GO LIVE', 'Girls (2024 Remake Version)', 'Girls', 'Girls Live', 'Girls (Special Edition)'],
 ]
+// Les vrais disques des tests de KStage, par petits groupes : ceux d'un même test se suivent.
+const REAL_DISCS = textsOf('discs/merge.test.ts')
+const REAL_FAMILIES = REAL_DISCS.map((_, i) => REAL_DISCS.slice(i, i + 5))
 const DAYS = [
   ...['2024-01-01', '2024-03-01', '2024-03-02', '2024-03-03', '2024-03-15', '2024-03-16'],
   ...['2024-04-29', '2024-04-30', '2024-05-01', '2025-03-01'],
 ]
 
 function artist(): Row[] {
-  const titles = many(2, () => pick(TITLES)).flat()
+  const titles = many(2, () => pick(pick([TITLES, REAL_FAMILIES]))).flat()
   return many(6, () => ({
     title: pick(titles),
     kind: pick(['album', 'ep', 'single']),
@@ -96,7 +120,7 @@ it('les mêmes mots pour reconnaître une version', () => {
   )
 })
 
-it('les mêmes titres', () => {
+it('les mêmes noms', () => {
   const GROUPS = ['Paper Comet', 'i-dle', '(G)I-DLE', 'NCT 127', 'P1Harmony', 'IU', 'K.Will']
   const EDITIONS = ['', ' 3rd EP', ' Pre-release Single', ' 1st Full Album', ' Digital Single']
   const DASHES = [' – ', ' — ', ' - ', ': ', ' ', '-']
@@ -112,10 +136,27 @@ it('les mêmes titres', () => {
   const YEARS = ['', ' (2027)', ' (2027) ', ' (Repackage)']
   for (let i = 0; i < 20_000; i++) {
     const group = pick(GROUPS)
-    const before = pick(['', group, group, group.toLowerCase(), 'Someone'])
+    const before = pick(['', group, group, group.toLowerCase(), 'WENDY', `V (${group})`, 'IU x V'])
     const title = before + pick(EDITIONS) + pick(DASHES) + pick(NAMES) + pick(YEARS)
-    // Un seul écart voulu : quand le site ne trouve plus rien à montrer, l'API garde tout.
-    const theirs = displayEventTitle(title, group, null, 'release') || title
-    expect(releaseTitle(title, group), `${group} | ${title}`).toBe(theirs)
+    compareNames(title, group)
   }
 })
+
+it('les mêmes noms, sur les titres des tests de KStage', () => {
+  const texts = ['events/title.test.ts', 'events/listen.test.ts'].flatMap(textsOf)
+  const groups = texts.filter((text) => text.length <= 20)
+  expect(texts.length).toBeGreaterThan(100)
+  for (const title of texts) for (const group of groups) compareNames(title, group)
+})
+
+function compareNames(title: string, group: string) {
+  // Un seul écart voulu : quand le site ne trouve plus rien à montrer, l'API garde tout.
+  const theirs = displayEventTitle(title, group, null, 'release') || title
+  expect(releaseTitle(title, group), `${group} | ${title}`).toBe(theirs)
+  for (const isSoloist of [true, false]) {
+    const groups = { name: group, artist_slug: isSoloist ? 'x' : null }
+    expect(releaseArtist(title, { name: group, isSoloist }), `${group} | ${title}`).toBe(
+      artistOf({ type: 'release', title, groups }),
+    )
+  }
+}

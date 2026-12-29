@@ -98,6 +98,13 @@ export class Release extends CalendarItem {
   @ApiProperty({ example: 'Third Orbit' })
   title!: string
 
+  @ApiProperty({
+    description:
+      'Who sings. Usually the name of the group, but a member can release a record alone, like `Sol (Paper Comet)`, or several artists together.',
+    example: 'Paper Comet',
+  })
+  artist!: string
+
   @ApiProperty({ format: 'date', description: 'Day in Korea.', example: '2027-01-18' })
   date!: string
 

@@ -962,6 +962,11 @@
             "type": "string",
             "example": "Third Orbit"
           },
+          "artist": {
+            "type": "string",
+            "description": "Who sings. Usually the name of the group, but a member can release a record alone, like `Sol (Paper Comet)`, or several artists together.",
+            "example": "Paper Comet"
+          },
           "date": {
             "type": "string",
             "format": "date",
@@ -983,6 +988,7 @@
           "kstage_url",
           "source",
           "title",
+          "artist",
           "date",
           "time"
         ]

@@ -3,8 +3,10 @@
 //
 // Repris de `src/lib/discs/merge.ts`, dans KStage, où les règles ont été mises au point sur
 // 3 830 vrais disques. L'API doit montrer la même discographie que le site : une règle changée
-// là-bas se change ici, et `test/kstage/rules.test.ts` le rappelle chaque jour. Utilisé par `groups.service.ts`.
+// là-bas se change ici, et `test/kstage/rules.test.ts` le rappelle chaque jour. Utilisé par
+// `groups.service.ts`.
 import type { DiscsView } from '../database/views.js'
+import { plainName } from '../common/plain-name.js'
 import { isVariant } from './variant.js'
 
 type Disc = DiscsView
@@ -120,13 +122,6 @@ const union = (a: readonly string[], b: readonly string[]) => [...new Set([...a,
 
 /** « eight (feat. SUGA) » est « eight », « Part 2 » est « Pt. 2 », « Café » est « CAFE ». */
 const nameKey = ({ title }: Disc) =>
-  title
-    .replace(/[([](?:feat|ft|with|prod)\b[^)\]]*[)\]]/gi, '')
-    .replace(/\bpart\b/gi, 'pt')
-    // Sépare les accents de leur lettre, les retire, puis recolle les syllabes coréennes, que
-    // la première étape avait séparées aussi.
-    .normalize('NFKD')
-    .toLowerCase()
-    .replace(/\p{M}+/gu, '')
-    .normalize('NFC')
-    .replace(/[^\p{L}\p{N}]+/gu, '')
+  plainName(
+    title.replace(/[([](?:feat|ft|with|prod)\b[^)\]]*[)\]]/gi, '').replace(/\bpart\b/gi, 'pt'),
+  )

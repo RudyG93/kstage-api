@@ -42,9 +42,10 @@ flowchart LR
 ```sql
 select * from api.groups where slug = 'paper-comet';
 
-select * from api.releases
+select releases.*, groups.kstage_path as group_path
+from api.releases join api.groups on groups.slug = group_slug
 where date >= '2027-01-01' and date <= '2027-01-31' and group_slug = 'paper-comet'
-order by sort_key, id
+order by sort_key, releases.id
 limit 51;
 ```
 
@@ -79,7 +80,7 @@ Chaque notion est expliquée dans le premier fichier où tu la croises, si tu su
 3. **Le plus petit controller** : `src/health/health.controller.ts`.
 4. **Un domaine complet** : `src/groups/`, dans l'ordre `groups.module.ts`, `groups.controller.ts`, `groups.dto.ts`, `groups.service.ts`. Garde `discography.ts` pour la fin.
 5. **Ce qui entoure chaque demande** : `src/common/`, dans l'ordre `visitor-limit.guard.ts`, `cache.interceptor.ts`, `cache.ts`, `problem.filter.ts`, `request-log.ts`.
-6. **Les petits outils** : `pagination.ts`, `day.ts` et `source.ts`, dans le même dossier.
+6. **Les petits outils** : `pagination.ts`, `day.ts`, `source.ts` et `plain-name.ts`, dans le même dossier.
 7. **La connexion à la base** : `src/database/`.
 8. **Le deuxième domaine** : `src/calendar/`. Même organisation que `src/groups/`, donc plus rapide.
 9. **Le plus difficile** : `src/groups/discography.ts`, qui réunit les disques vendus plusieurs fois.

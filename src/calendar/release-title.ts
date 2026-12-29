@@ -13,7 +13,9 @@ export function releaseTitle(title: string, groupName: string): string {
     .at(-1)!
     .trim()
   const isSplit = afterDash !== title && withoutYear(afterDash) !== ''
-  const name = isSplit ? afterDash : withoutGroup(title, groupName)
+  const name = (isSplit ? afterDash : withoutGroup(title, groupName))
+    // « 13th Mini Album “GOLDEN HOUR: Part. 4” » : le nom est entre guillemets.
+    .replace(/^[^“]*\b(?:album|single|ep|release)\s+“([^“”]+)”/i, '$1')
 
   // « Part.5 » → « Part 5 ».
   return withoutYear(name).replace(/\b(\w+)\.(\d+)\b/g, '$1 $2') || title

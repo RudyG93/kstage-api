@@ -128,6 +128,10 @@ from (values
   ('00000000-0000-4000-8000-000000000207', 'sundial', 'release', 'Noon', '2027-01-25 18:00+09', 'cancelled', false, 'https://kpop.fandom.com/wiki/Noon', null),
   -- Un artiste discret : seulement si on le demande.
   ('00000000-0000-4000-8000-000000000208', 'quiet-harbor', 'release', 'Low Lights', '2027-01-12 18:00+09', 'confirmed', false, null, null),
+  -- Le disque d'un membre, rangé chez son groupe ; le nom est entre guillemets.
+  ('00000000-0000-4000-8000-000000000214', 'paper-comet', 'release', 'SOL (Paper Comet) – 1st Mini Album “Daybreak” (2027)', '2027-01-28 18:00+09', 'confirmed', false, null, null),
+  -- Une soliste, sous son nom entier : il reste le sien.
+  ('00000000-0000-4000-8000-000000000215', 'mio', 'release', 'HAYASHI MIO 2nd Single – Lantern (2027)', '2027-01-29 18:00+09', 'confirmed', false, null, null),
   -- Jamais montrées : cachée, groupe sans image, source pas encore admise, et un clip, qui
   -- n'est pas une sortie.
   ('00000000-0000-4000-8000-000000000209', 'paper-comet', 'release', 'Third Orbit (duplicate)', '2027-01-19 18:00+09', 'confirmed', true, null, null),

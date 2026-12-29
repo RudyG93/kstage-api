@@ -58,9 +58,9 @@ Chaque choix important, en trois lignes : ce qu'on fait, ce qu'on a écarté, po
 
 ## Les règles recopiées de KStage sont comparées chaque jour
 
-- **Choix** : deux règles existent en double, réunir les disques et nommer une sortie. Un test lance le vrai code de KStage et le nôtre sur 80 000 cas tirés au hasard, et compare.
+- **Choix** : trois règles existent en double : réunir les disques, nommer une sortie, dire qui la chante. Un test lance le vrai code de KStage et le nôtre sur les mêmes cas, tirés au hasard et pris dans les tests de KStage.
 - **Écarté** : une note « à changer aussi dans l'API ». C'était le cas au début.
-- **Pourquoi** : KStage a changé ces règles le 28 et le 29 décembre, et tous nos tests restaient verts.
+- **Pourquoi** : KStage a changé ces règles trois fois entre le 28 et le 30 décembre, et tous nos tests restaient verts. Le hasard ne suffit pas : il ne connaît que les règles d'hier. Les tests de KStage apportent les nouvelles.
 
 ## Le cache est dans la mémoire de l'API
 
