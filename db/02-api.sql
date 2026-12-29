@@ -1,12 +1,13 @@
 -- Tout ce que l'API a le droit de voir : des vues dans un schéma à part, et un utilisateur
 -- qui ne lit qu'elles.
 --
--- Ce fichier sert deux fois, sans y changer un mot : à la base d'essai, et à la vraie, où il
--- part dans une migration de KStage. Il ne crée donc que des choses à lui.
+-- Il vit dans le dépôt `kstage-api` (`db/02-api.sql`) et sert deux fois, sans y changer un mot :
+-- à la base d'essai, et à la vraie, où il part dans une migration de KStage. Il ne crée donc
+-- que des choses à lui.
 --
 -- Attention : une vue lit les tables avec les droits de son propriétaire. Les règles de
 -- sécurité (RLS) de KStage ne s'appliquent PAS à travers elle. Chaque règle de visibilité
--- doit être écrite ici, et testée dans `test/`.
+-- doit être écrite ici, et testée dans `kstage-api`.
 
 create schema api;
 
