@@ -4,10 +4,10 @@
 #   test/kstage/run.sh ../kstage
 #
 # Rejoue toutes les migrations de KStage dans une base vide, compare ses vues aux nôtres, puis
-# lance tous les tests dessus. Tout se passe dans la base d'essai : la vraie n'est pas lue.
+# lance tous les tests dessus, et `rules.test.ts`, qui compare ses règles aux nôtres. Tout se passe dans la base d'essai : la vraie n'est pas lue.
 set -euo pipefail
 
-kstage=${1:?Usage: test/kstage/run.sh <path to the KStage repository>}
+kstage=$(realpath "${1:?Usage: test/kstage/run.sh <path to the KStage repository>}")
 server=${ADMIN_SERVER_URL:-postgres://postgres:demo@localhost:5433}
 copy=kstage_copy
 cd "$(dirname "$0")/../.."
@@ -50,6 +50,7 @@ echo 'Same views in KStage and in db/02-api.sql.'
 sql "$copy" --single-transaction -f db/03-demo.sql
 DATABASE_URL="${server/postgres:demo@/kstage_api:demo@}/$copy" \
   ADMIN_DATABASE_URL="$server/$copy" \
+  KSTAGE_DIR="$kstage" \
   npx vitest run
 
 # Une source inconnue ne sort pas de l'API : quelqu'un doit décider si elle le peut.

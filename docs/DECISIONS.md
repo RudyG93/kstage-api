@@ -52,9 +52,15 @@ Chaque choix important, en trois lignes : ce qu'on fait, ce qu'on a écarté, po
 
 ## Les disques : la liste d'Apple Music, comme sur le site
 
-- **Choix** : titre, type et date viennent d'Apple. MusicBrainz sert pour les artistes qu'Apple n'a pas. Aucun lien, image, extrait ou numéro d'Apple ne sort.
+- **Choix** : titre, type et date viennent d'Apple. Si Apple n'a rien d'un artiste, c'est MusicBrainz, puis Kpop Wiki. Aucun lien, image, extrait ou numéro d'Apple ne sort.
 - **Écarté** : MusicBrainz seul, prévu au départ parce qu'il est libre de droits.
-- **Pourquoi** : il ignore de gros albums, comme « OBSESSION » d'EXO. Les conditions d'Apple encadrent les images et les extraits ; un titre et une date sont des faits. Le code qui réunit les doublons est repris de KStage, et comparé au sien sur 60 000 discographies tirées au hasard.
+- **Pourquoi** : il ignore de gros albums, comme « OBSESSION » d'EXO. Les conditions d'Apple encadrent les images et les extraits ; un titre et une date sont des faits.
+
+## Les règles recopiées de KStage sont comparées chaque jour
+
+- **Choix** : deux règles existent en double, réunir les disques et nommer une sortie. Un test lance le vrai code de KStage et le nôtre sur 80 000 cas tirés au hasard, et compare.
+- **Écarté** : une note « à changer aussi dans l'API ». C'était le cas au début.
+- **Pourquoi** : KStage a changé ces règles le 28 et le 29 décembre, et tous nos tests restaient verts.
 
 ## Le cache est dans la mémoire de l'API
 

@@ -37,6 +37,7 @@ where slug = 'paper-comet';
 
 update public.groups set wiki_page = 'Paper Comet', mbid = '00000000-0000-4000-8000-0000000000aa'
 where slug = 'paper-comet';
+update public.groups set wiki_page = 'Low Tide Club' where slug = 'low-tide-club';
 
 insert into public.members (group_id, stage_name, status, on_hiatus, slug)
 select g.id, m.stage_name, m.status::public.member_status, m.on_hiatus, m.slug
@@ -81,9 +82,24 @@ from (values
   ('comet', 9005, 'First Contact', 'ep', '2021-10-01', '{us}'),
   -- Pour un vieux disque, Apple aussi ne connaît parfois que l'année.
   ('comet', 9006, 'Ice Core', 'single', '2020-01-01', '{us}'),
+  -- Apple connaît cet artiste, pas MusicBrainz.
+  ('n-ova', 9008, 'Flare', 'single', '2025-11-20', '{us}'),
   ('no-picture-yet', 9007, 'Unseen', 'single', '2026-12-02', '{us}')
 ) as a (group_slug, album_id, title, kind, released_on, stores)
 join public.groups as g on g.slug = a.group_slug;
+
+-- Kpop Wiki, en dernier recours : ni Apple ni MusicBrainz ne connaissent Low Tide Club.
+insert into public.wiki_discs (group_id, spotify_id, title, kind, released_on)
+select g.id, rpad(w.title_key, 22, '0'), w.title, w.kind, w.released_on::date
+from (values
+  ('low-tide-club', 'ebb', 'Ebb', 'ep', '2025-09-01'),
+  -- Une édition du même disque : le site ne la montre pas.
+  ('low-tide-club', 'ebbinst', 'Ebb (Instrumental)', 'ep', '2025-09-01'),
+  -- MusicBrainz, puis Apple, ont déjà la liste de ces deux-là : ces lignes ne sortent pas.
+  ('quiet-harbor', 'wiki1', 'Only On The Wiki', 'album', '2025-04-11'),
+  ('n-ova', 'wiki2', 'Only On The Wiki', 'album', '2025-04-11')
+) as w (group_slug, title_key, title, kind, released_on)
+join public.groups as g on g.slug = w.group_slug;
 
 insert into public.sources (id, name, type, url) values
   ('00000000-0000-4000-8000-0000000000bb', 'Releases', 'kpop_wiki', 'https://kpop.fandom.com/wiki/Release_Calendar'),
@@ -120,6 +136,10 @@ from (values
   ('00000000-0000-4000-8000-000000000211', 'paper-comet', 'mv', 'Paper Comet ''Third Orbit'' MV', '2027-01-18 18:00+09', 'confirmed', false, null, null)
 ) as e (id, group_slug, type, title, start_at, status, hidden, source_url, source_id)
 join public.groups as g on g.slug = e.group_slug;
+
+-- KStage donne une page à chaque sortie, quelques heures après l'avoir apprise.
+update public.events set slug = 'paper-comet-third-orbit'
+where id = '00000000-0000-4000-8000-000000000201';
 
 -- Hier et aujourd'hui, pour la règle « sans date, on part d'aujourd'hui ».
 insert into public.events (group_id, type, title, start_at, status)

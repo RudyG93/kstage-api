@@ -75,7 +75,8 @@ select
   d.kind,
   d.released_on::text as released_on,
   -- KStage range « mai 2021 » au 1er mai, et « 2021 » au 1er janvier, sans le noter. Le jour
-  -- est alors peut-être inventé. Apple donne toujours un vrai jour, sauf au 1er janvier.
+  -- est alors peut-être inventé. Apple et Kpop Wiki donnent un vrai jour ; au 1er janvier, on
+  -- se méfie de tous.
   case
     when to_char(d.released_on, 'MM-DD') = '01-01' then 'year'
     when to_char(d.released_on, 'DD') = '01' and d.mbid is not null then 'month'
@@ -88,6 +89,11 @@ from (
   select group_id, mbid, null, '{}', title, kind, released_on
   from public.discs as listed
   where not exists (select from public.apple_albums as a where a.group_id = listed.group_id)
+  union all
+  select group_id, null, null, '{}', title, kind, released_on
+  from public.wiki_discs as wiki
+  where not exists (select from public.apple_albums as a where a.group_id = wiki.group_id)
+    and not exists (select from public.discs as listed where listed.group_id = wiki.group_id)
 ) as d
 join api.groups as g on g.id = d.group_id;
 
@@ -107,7 +113,8 @@ select
   e.id,
   g.slug as group_slug,
   g.name as group_name,
-  g.kstage_path,
+  -- Sa propre page, que KStage crée quelques heures après l'avoir apprise.
+  coalesce('/comeback/' || e.slug, g.kstage_path) as kstage_path,
   g.is_unlisted,
   e.title,
   korea.day::text as date,

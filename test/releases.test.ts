@@ -20,12 +20,19 @@ it('répond à « les sorties de Paper Comet en janvier 2027 »', async () => {
         time: '18:00',
         is_cancelled: false,
         group: { slug: 'paper-comet', name: 'Paper Comet' },
-        kstage_url: 'https://kstage.vercel.app/groups/paper-comet',
+        kstage_url: 'https://kstage.vercel.app/comeback/paper-comet-third-orbit',
         source: { name: 'Kpop Official', url: null, license: null },
       },
     ],
     next_cursor: null,
   })
+})
+
+it('mène à la page de l’artiste tant que la sortie n’a pas la sienne', async () => {
+  const { data } = await list({ group: 'mio', ...JANUARY })
+  expect(data.map(({ kstage_url }) => kstage_url)).toEqual([
+    'https://kstage.vercel.app/artists/mio-of-paper-comet',
+  ])
 })
 
 describe('les dates', () => {

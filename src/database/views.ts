@@ -31,7 +31,7 @@ export interface MembersView {
 
 export interface DiscsView {
   group_slug: string
-  /** Son identifiant chez MusicBrainz. `null` : le disque vient d'Apple Music. */
+  /** Son identifiant chez MusicBrainz. Ni lui ni `album_id` : le disque vient de Kpop Wiki. */
   mbid: string | null
   /** Son numéro chez Apple. En texte : `pg` ne met pas un bigint dans un nombre JavaScript. */
   album_id: string | null
@@ -56,6 +56,8 @@ export interface EventView {
 }
 
 export interface ReleasesView extends EventView {
+  /** Sa page sur KStage, ou celle de l'artiste tant qu'elle n'en a pas. */
+  kstage_path: string
   title: string
   /** Le jour en Corée. */
   date: string

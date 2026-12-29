@@ -3,10 +3,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { sql, type NotNull } from 'kysely'
 import { decodeCursor, SLUG, toPage, type PageQuery } from '../common/pagination.js'
-import { APPLE_MUSIC, kpopWikiPage, musicBrainz } from '../common/source.js'
+import { APPLE_MUSIC, kpopWikiPage, musicBrainz, type Source } from '../common/source.js'
 import { AppConfig } from '../config.js'
 import { Database } from '../database/database.js'
-import type { GroupsView } from '../database/views.js'
+import type { DiscsView, GroupsView } from '../database/views.js'
 import { discographyOf, isAfter } from './discography.js'
 import type { DiscPage, GroupDetails, GroupPage, GroupsQuery, GroupSummary } from './groups.dto.js'
 
@@ -103,13 +103,13 @@ export class GroupsService {
     const discs = discographyOf(rows).filter((disc) => !after || isAfter(disc, after))
     const page = toPage(discs, limit, ({ released_on, title }) => [released_on, title])
     return {
-      data: page.rows.map(({ mbid, title, kind, released_on, date_precision }) => ({
-        title,
-        kind,
-        release_date: released_on.slice(0, LENGTH_OF[date_precision]),
-        date_precision,
+      data: page.rows.map((disc) => ({
+        title: disc.title,
+        kind: disc.kind,
+        release_date: disc.released_on.slice(0, LENGTH_OF[disc.date_precision]),
+        date_precision: disc.date_precision,
         kstage_url: this.config.kstageUrl + group.kstage_path,
-        source: mbid ? musicBrainz('release-group', mbid) : APPLE_MUSIC,
+        source: creditOf(disc, group),
       })),
       next_cursor: page.next_cursor,
     }
@@ -135,6 +135,12 @@ export class GroupsService {
     const { slug, name, kind, agency, status, kstage_path } = group
     return { slug, name, kind, agency, status, kstage_url: this.config.kstageUrl + kstage_path }
   }
+}
+
+/** Le wiki n'a pas gardé la page du disque : le crédit mène à celle de l'artiste. */
+function creditOf(disc: DiscsView, group: GroupsView): Source {
+  if (disc.album_id) return APPLE_MUSIC
+  return disc.mbid ? musicBrainz('release-group', disc.mbid) : kpopWikiPage(group.wiki_page)
 }
 
 /** Ce qu'on garde de « 2025-05-01 » selon ce qui est sûr. */
