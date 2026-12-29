@@ -11,21 +11,29 @@ const JANUARY = { from: '2027-01-01', to: '2027-01-31' }
 const titles = ({ data }: ReleasePage) => data.map(({ title }) => title)
 
 it('répond à « les sorties de Paper Comet en janvier 2027 »', async () => {
-  expect(await list({ group: 'paper-comet', ...JANUARY })).toEqual({
+  expect(await list({ group: 'paper-comet', ...JANUARY, to: '2027-01-20' })).toEqual({
     data: [
       {
         id: '00000000-0000-4000-8000-000000000201',
         title: 'Third Orbit',
+        artist: 'Paper Comet',
         date: '2027-01-18',
         time: '18:00',
         is_cancelled: false,
         group: { slug: 'paper-comet', name: 'Paper Comet' },
-        kstage_url: 'https://kstage.vercel.app/groups/paper-comet',
+        kstage_url: 'https://kstage.vercel.app/comeback/paper-comet-third-orbit',
         source: { name: 'Kpop Official', url: null, license: null },
       },
     ],
     next_cursor: null,
   })
+})
+
+it('mène à la page de l’artiste tant que la sortie n’a pas la sienne', async () => {
+  const { data } = await list({ group: 'mio', ...JANUARY, to: '2027-01-20' })
+  expect(data.map(({ kstage_url }) => kstage_url)).toEqual([
+    'https://kstage.vercel.app/artists/mio-of-paper-comet',
+  ])
 })
 
 describe('les dates', () => {
@@ -42,6 +50,8 @@ describe('les dates', () => {
       // Rangée à 18:00 par le robot des débuts, qui ne connaît pas l'heure.
       ['(N)O-VA debut', '2027-01-20', null],
       ['Noon', '2027-01-25', null],
+      ['Daybreak', '2027-01-28', '18:00'],
+      ['Lantern', '2027-01-29', '18:00'],
     ])
   })
 
@@ -76,7 +86,7 @@ describe('la visibilité', () => {
   })
 
   it('ne montre pas une source que KStage vient d’ajouter, tant qu’on ne l’a pas admise', async () => {
-    expect(titles(await list({ ...JANUARY, group: 'paper-comet' }))).toEqual(['Third Orbit'])
+    expect(titles(await list({ ...JANUARY, group: 'paper-comet' }))).not.toContain('Unchecked')
   })
 
   it('ne montre un artiste discret que si on le demande', async () => {
@@ -137,6 +147,17 @@ it('dit qu’un groupe n’existe pas, au lieu de répondre « rien de prévu »
   })
 })
 
+it('nomme le membre qui sort un disque seul, et le groupe où KStage le range', async () => {
+  const { data } = await list({ from: '2027-01-20', to: '2027-01-31' })
+  const artists = data.map(({ title, artist, group }) => [title, artist, group.slug])
+  expect(artists).toEqual(
+    expect.arrayContaining([
+      ['Daybreak', 'SOL (Paper Comet)', 'paper-comet'],
+      ['Lantern', 'Mio', 'mio'],
+    ]),
+  )
+})
+
 describe('le nom d’une sortie', () => {
   // Les mêmes règles que `displayEventTitle`, dans KStage.
   it.each([
@@ -146,6 +167,7 @@ describe('le nom d’une sortie', () => {
     ['Paper Comet: Undertow (2027)', 'Undertow'],
     ['Paper Comet 7th Full Album (2027)', 'Paper Comet 7th Full Album'],
     ['Orbit Part.5', 'Orbit Part 5'],
+    ['Paper Comet – 4th EP “Low Tide: Part. 2” (2027)', 'Low Tide: Part. 2'],
     ['i-dle', 'i-dle'],
     ['(2027)', '(2027)'],
   ])('%s → %s', (title, expected) => {

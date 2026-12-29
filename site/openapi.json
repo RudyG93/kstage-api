@@ -952,7 +952,8 @@
           "kstage_url": {
             "type": "string",
             "format": "uri",
-            "example": "https://kstage.vercel.app/groups/paper-comet"
+            "description": "A release gets its own page a few hours after KStage learns about it. Until then, and for concerts, this is the page of the artist.",
+            "example": "https://kstage.vercel.app/comeback/paper-comet-third-orbit"
           },
           "source": {
             "$ref": "#/components/schemas/Source"
@@ -960,6 +961,11 @@
           "title": {
             "type": "string",
             "example": "Third Orbit"
+          },
+          "artist": {
+            "type": "string",
+            "description": "Who sings. Usually the name of the group, but a member can release a record alone, like `Sol (Paper Comet)`, or several artists together.",
+            "example": "Paper Comet"
           },
           "date": {
             "type": "string",
@@ -982,6 +988,7 @@
           "kstage_url",
           "source",
           "title",
+          "artist",
           "date",
           "time"
         ]
@@ -1023,7 +1030,8 @@
           "kstage_url": {
             "type": "string",
             "format": "uri",
-            "example": "https://kstage.vercel.app/groups/paper-comet"
+            "description": "A release gets its own page a few hours after KStage learns about it. Until then, and for concerts, this is the page of the artist.",
+            "example": "https://kstage.vercel.app/comeback/paper-comet-third-orbit"
           },
           "source": {
             "$ref": "#/components/schemas/Source"

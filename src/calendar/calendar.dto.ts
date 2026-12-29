@@ -82,7 +82,12 @@ class CalendarItem {
   @ApiProperty({ type: GroupRef })
   group!: GroupRef
 
-  @ApiProperty({ format: 'uri', example: 'https://kstage.vercel.app/groups/paper-comet' })
+  @ApiProperty({
+    format: 'uri',
+    description:
+      'A release gets its own page a few hours after KStage learns about it. Until then, and for concerts, this is the page of the artist.',
+    example: 'https://kstage.vercel.app/comeback/paper-comet-third-orbit',
+  })
   kstage_url!: string
 
   @ApiProperty({ type: Source })
@@ -92,6 +97,13 @@ class CalendarItem {
 export class Release extends CalendarItem {
   @ApiProperty({ example: 'Third Orbit' })
   title!: string
+
+  @ApiProperty({
+    description:
+      'Who sings. Usually the name of the group, but a member can release a record alone, like `Sol (Paper Comet)`, or several artists together.',
+    example: 'Paper Comet',
+  })
+  artist!: string
 
   @ApiProperty({ format: 'date', description: 'Day in Korea.', example: '2027-01-18' })
   date!: string

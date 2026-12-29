@@ -13,6 +13,7 @@ import {
   type ConcertsQuery,
   type ReleasePage,
 } from './calendar.dto.js'
+import { releaseArtist } from './release-artist.js'
 import { releaseTitle } from './release-title.js'
 
 @Injectable()
@@ -32,19 +33,24 @@ export class CalendarService {
 
     const rows = await this.db
       .selectFrom('api.releases')
-      .selectAll()
+      // La vue ne dit pas si la page est celle d'un soliste : son adresse, dans l'autre, oui.
+      .innerJoin('api.groups', 'api.groups.slug', 'group_slug')
+      .selectAll('api.releases')
+      .select('api.groups.kstage_path as group_path')
       .where('date', '>=', from)
       .$if(to !== undefined, (query) => query.where('date', '<=', to!))
       // Sans groupe demandé, la liste est générale : pas d'artiste discret.
-      .$if(group === undefined, (query) => query.where('is_unlisted', '=', false))
+      .$if(group === undefined, (query) => query.where('api.releases.is_unlisted', '=', false))
       .$if(group !== undefined, (query) => query.where('group_slug', '=', group!))
       // En SQL : `(sort_key, id) > ('2027-01-18 18:00', '…')`. L'heure d'abord, l'identifiant
       // pour départager.
       .$if(after !== null, (query) =>
-        query.where((eb) => eb(eb.refTuple('sort_key', 'id'), '>', eb.tuple(...after!))),
+        query.where((eb) =>
+          eb(eb.refTuple('sort_key', 'api.releases.id'), '>', eb.tuple(...after!)),
+        ),
       )
       .orderBy('sort_key')
-      .orderBy('id')
+      .orderBy('api.releases.id')
       .limit(limit + 1)
       .execute()
 
@@ -53,6 +59,10 @@ export class CalendarService {
       data: page.rows.map((row) => ({
         id: row.id,
         title: releaseTitle(row.title, row.group_name),
+        artist: releaseArtist(row.title, {
+          name: row.group_name,
+          isSoloist: row.group_path.startsWith('/artists/'),
+        }),
         date: row.date,
         time: row.time,
         ...this.describe(row),

@@ -54,6 +54,15 @@ create table public.apple_albums (
   primary key (group_id, album_id)
 );
 
+create table public.wiki_discs (
+  group_id uuid not null references public.groups (id) on delete cascade,
+  spotify_id text not null,
+  title text not null,
+  kind text not null check (kind in ('album', 'ep', 'single')),
+  released_on date not null,
+  primary key (group_id, spotify_id)
+);
+
 create table public.sources (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -75,7 +84,8 @@ create table public.events (
   venue text,
   city text,
   country text,
-  ticket_url text
+  ticket_url text,
+  slug text unique
 );
 
 -- Les mêmes index que KStage : sans eux, un temps de réponse mesuré ici ne voudrait rien dire.

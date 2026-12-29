@@ -53,11 +53,12 @@ export function sourceOf(url: string | null): Source {
   }
 }
 
-export function kpopWikiPage(page: string): Source {
-  const path = encodeURIComponent(page.replaceAll(' ', '_'))
+/** Sans page connue, le lien mène à l'accueil du wiki. */
+export function kpopWikiPage(page: string | null): Source {
+  const path = page ? `/wiki/${encodeURIComponent(page.replaceAll(' ', '_'))}` : ''
   return {
     name: KPOP_WIKI.name,
-    url: `https://kpop.fandom.com/wiki/${path}`,
+    url: `https://kpop.fandom.com${path}`,
     license: KPOP_WIKI.license,
   }
 }

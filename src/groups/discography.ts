@@ -3,16 +3,22 @@
 //
 // Repris de `src/lib/discs/merge.ts`, dans KStage, où les règles ont été mises au point sur
 // 3 830 vrais disques. L'API doit montrer la même discographie que le site : une règle changée
-// là-bas se change ici. Utilisé par `groups.service.ts`.
+// là-bas se change ici, et `test/kstage/rules.test.ts` le rappelle chaque jour. Utilisé par
+// `groups.service.ts`.
 import type { DiscsView } from '../database/views.js'
+import { plainName } from '../common/plain-name.js'
+import { isVariant } from './variant.js'
 
 type Disc = DiscsView
 
 /** `rows` : tous les disques d'un artiste, du plus ancien au plus récent. */
 export function discographyOf(rows: readonly Disc[]): Disc[] {
-  // La vue ne mélange jamais les deux sources. MusicBrainz a déjà une seule fiche par disque.
+  // La vue ne mélange jamais les sources. MusicBrainz a déjà une seule fiche par disque ; Kpop
+  // Wiki en a une par version. Seuls les deux premiers donnent un numéro à leurs disques.
   const isFromApple = rows.some(({ album_id }) => album_id !== null)
-  const discs = isFromApple ? withoutRepeats(rows) : rows
+  const discs = isFromApple
+    ? withoutRepeats(rows)
+    : rows.filter(({ mbid, title }) => mbid !== null || !isVariant(title))
   return (
     withoutPromoSingles(discs)
       .toSorted(newestFirst)
@@ -116,13 +122,6 @@ const union = (a: readonly string[], b: readonly string[]) => [...new Set([...a,
 
 /** « eight (feat. SUGA) » est « eight », « Part 2 » est « Pt. 2 », « Café » est « CAFE ». */
 const nameKey = ({ title }: Disc) =>
-  title
-    .replace(/[([](?:feat|ft|with|prod)\b[^)\]]*[)\]]/gi, '')
-    .replace(/\bpart\b/gi, 'pt')
-    // Sépare les accents de leur lettre, les retire, puis recolle les syllabes coréennes, que
-    // la première étape avait séparées aussi.
-    .normalize('NFKD')
-    .toLowerCase()
-    .replace(/\p{M}+/gu, '')
-    .normalize('NFC')
-    .replace(/[^\p{L}\p{N}]+/gu, '')
+  plainName(
+    title.replace(/[([](?:feat|ft|with|prod)\b[^)\]]*[)\]]/gi, '').replace(/\bpart\b/gi, 'pt'),
+  )

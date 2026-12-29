@@ -198,6 +198,32 @@ describe('la discographie', () => {
     expect(await readByTwos((params) => read('comet', params))).toEqual(data)
   })
 
+  it('vient de Kpop Wiki quand lui seul connaît l’artiste, sans les autres versions', async () => {
+    expect((await read('low-tide-club')).data).toEqual([
+      {
+        title: 'Ebb',
+        kind: 'ep',
+        // Le wiki écrit toujours un jour complet : ce 1er du mois en est un vrai.
+        release_date: '2025-09-01',
+        date_precision: 'day',
+        kstage_url: 'https://kstage.vercel.app/groups/low-tide-club',
+        source: {
+          name: 'Kpop Wiki',
+          url: 'https://kpop.fandom.com/wiki/Low_Tide_Club',
+          license: 'CC BY-SA 3.0',
+        },
+      },
+    ])
+  })
+
+  it.each([
+    ['quiet-harbor', 'MusicBrainz', 'Breakwater'],
+    ['n-ova', 'Apple Music', 'Flare'],
+  ])('ne mélange pas Kpop Wiki aux autres : %s vient de %s', async (slug, name, title) => {
+    const { data } = await read(slug)
+    expect(data.map((disc) => [disc.title, disc.source.name])).toEqual([[title, name]])
+  })
+
   it('est vide, sans erreur, pour un groupe sans disque', async () => {
     expect(await read('sundial')).toEqual({ data: [], next_cursor: null })
   })
